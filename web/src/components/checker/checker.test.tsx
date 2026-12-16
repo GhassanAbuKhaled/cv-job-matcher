@@ -1,0 +1,109 @@
+import { fireEvent, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { en } from '../../i18n/en'
+import { renderApp } from '../../test/utils'
+
+const api = vi.hoisted(() => ({
+  ensureWarmup: vi.fn(async () => ({ status: 'warming' as const, at: Date.now() })),
+  getWarmup: vi.fn(() => null),
+  postMatch: vi.fn(() => new Promise(() => {})),
+}))
+vi.mock('../../lib/api', () => api)
+
+beforeEach(() => {
+  api.ensureWarmup.mockClear()
+  api.postMatch.mockClear()
+})
+
+const cvText = 'Max Mustermann\nmax@example.com\n\nJava Developer, 5 Jahre Erfahrung mit Spring Boot.'
+
+async function fillOwn(user: ReturnType<typeof userEvent.setup>, cv = cvText) {
+  fireEvent.change(await screen.findByLabelText(en['checker.cv.label']), { target: { value: cv } })
+  await user.type(screen.getByLabelText(en['checker.job.title']), 'Java Entwickler (m/w/d)')
+  fireEvent.change(screen.getByLabelText(en['checker.job.description']), { target: { value: 'Wir suchen Java und Spring.' } })
+}
+
+describe('checker, launch mode', () => {
+  it('no inputs, coming soon, example cleaned on one click, warmup once', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: false })
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(document.querySelector('input[type=file]')).toBeNull()
+    expect(screen.getByText(en['checker.comingSoon.title'])).toBeVisible()
+    expect(api.ensureWarmup).not.toHaveBeenCalled()
+    await user.click(screen.getAllByRole('button', { name: en['hero.tryExample'] })[0])
+    expect(screen.getByTestId('preview')).toHaveTextContent('# [NAME]')
+    expect(screen.getByTestId('preview')).not.toHaveTextContent('Erika')
+    for (const k of ['name', 'email', 'phone', 'address']) expect(screen.getByTestId(`removed-${k}`)).toHaveTextContent('1')
+    expect(screen.queryByTestId('removed-link')).toBeNull()
+    expect(screen.getByRole('button', { name: en['checker.showExample'] })).toBeEnabled()
+    expect(api.ensureWarmup).toHaveBeenCalledTimes(1)
+  })
+
+  it('the checker has its own "Load the example" button', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: false })
+    await user.click(screen.getByRole('button', { name: en['checker.loadExample'] }))
+    expect(screen.getByTestId('preview')).toHaveTextContent('# [NAME]')
+  })
+})
+
+describe('checker, own-CV mode', () => {
+  it('warms up on mount', () => {
+    renderApp({ ownCv: true })
+    expect(api.ensureWarmup).toHaveBeenCalledTimes(1)
+  })
+
+  it('paste, review, edit, consent, check', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: true })
+    await fillOwn(user)
+    await user.click(screen.getByRole('button', { name: en['checker.review'] }))
+    const preview = screen.getByTestId('preview')
+    expect(preview).toHaveValue('[NAME]\n\nJava Developer, 5 Jahre Erfahrung mit Spring Boot.')
+    fireEvent.change(preview, { target: { value: 'Java Developer, edited.' } })
+    const check = screen.getByRole('button', { name: en['checker.check'] })
+    expect(check).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    expect(check).toBeEnabled()
+    await user.click(check)
+    expect(api.postMatch).toHaveBeenCalledWith(
+      { cv_text: 'Java Developer, edited.', job_title: 'Java Entwickler (m/w/d)', job_description: 'Wir suchen Java und Spring.' },
+      expect.any(AbortSignal),
+    )
+  })
+
+  it('an error keeps the own text and does not offer to swap in the example', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: true })
+    await fillOwn(user)
+    await user.click(screen.getByRole('button', { name: en['checker.review'] }))
+    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    api.postMatch.mockResolvedValueOnce({ ok: false, status: 429, code: 'limit_ip', message: 'x', retryAfterS: 3600 })
+    await user.click(screen.getByRole('button', { name: en['checker.check'] }))
+    const card = await screen.findByTestId('error-card')
+    expect(within(card).queryByRole('button', { name: en['checker.showExample'] })).toBeNull()
+    expect(screen.getByLabelText(en['checker.cv.label'])).toHaveValue(cvText)
+  })
+
+  it('changing the CV after review clears preview and consent', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: true })
+    await fillOwn(user)
+    await user.click(screen.getByRole('button', { name: en['checker.review'] }))
+    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    fireEvent.change(screen.getByLabelText(en['checker.cv.label']), { target: { value: cvText + ' more' } })
+    expect(screen.queryByTestId('preview')).toBeNull()
+    await user.click(screen.getByRole('button', { name: en['checker.review'] }))
+    expect(screen.getByRole('checkbox', { name: en['checker.consent'] })).not.toBeChecked()
+  })
+
+  it('over a limit: counter red, review and check disabled', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: true })
+    await fillOwn(user, 'a'.repeat(15001))
+    expect(screen.getByTestId('count-cv')).toHaveAttribute('data-over', 'true')
+    expect(screen.getByRole('button', { name: en['checker.review'] })).toBeDisabled()
+  })
+})

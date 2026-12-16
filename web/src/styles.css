@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/instrument-sans";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Tokens. Light: cool paper white; dark: deep navy (not a tinted black).
+  Fit colours pass 4.5:1 as text on their own soft background in both themes.
+*/
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef0f7;
+  --border: #dce0ec;
+  --text: #131a2e;
+  --muted: #525c78;
+  --accent: #4338ca;
+  --accent-fg: #ffffff;
+  --violet: #7c3aed;
+  --teal: #0d9488;
+  --good: #15803d;
+  --good-soft: #dcfce7;
+  --medium: #b45309;
+  --medium-soft: #fef3c7;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
+  --ring-track: #e3e6f0;
+  --glow-1: rgb(99 102 241 / 0.22);
+  --glow-2: rgb(139 92 246 / 0.18);
+  --glow-3: rgb(20 184 166 / 0.16);
+  --font-body: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-head: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b1222;
+  --surface: #121b30;
+  --surface-2: #19243d;
+  --border: #26324f;
+  --text: #e8ecf7;
+  --muted: #9aa6c4;
+  --accent: #a5b4fc;
+  --accent-fg: #0b1222;
+  --violet: #c4b5fd;
+  --teal: #5eead4;
+  --good: #4ade80;
+  --good-soft: rgb(34 197 94 / 0.14);
+  --medium: #fbbf24;
+  --medium-soft: rgb(245 158 11 / 0.14);
+  --bad: #f87171;
+  --bad-soft: rgb(239 68 68 / 0.14);
+  --ring-track: #222d47;
+  --glow-1: rgb(99 102 241 / 0.28);
+  --glow-2: rgb(139 92 246 / 0.22);
+  --glow-3: rgb(20 184 166 / 0.18);
+  color-scheme: dark;
+}
+
+/* Arabic: IBM Plex Sans Arabic (loaded on demand) for all text. */
+html[lang="ar"] {
+  --font-body: "IBM Plex Sans Arabic", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-head: "IBM Plex Sans Arabic", "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-violet: var(--violet);
+  --color-teal: var(--teal);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-medium: var(--medium);
+  --color-medium-soft: var(--medium-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-body);
+  --font-head: var(--font-head);
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  min-height: 100dvh;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-head);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+html[lang="ar"] :is(h1, h2, h3) {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Soft moving light behind the hero (CSS only). */
+.hero-glow {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 120%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 45% at 20% 30%, var(--glow-1), transparent 70%),
+    radial-gradient(35% 40% at 75% 20%, var(--glow-2), transparent 70%),
+    radial-gradient(40% 45% at 60% 80%, var(--glow-3), transparent 70%);
+  /* Static on purpose: an endless animation of a blurred layer kept the main thread busy
+     (Lighthouse: 10 s of blocking time on a mobile profile). */
+  filter: blur(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

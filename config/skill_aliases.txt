@@ -1,0 +1,134 @@
+# Skill names for scripts/merge_skills.py
+#
+# One line per skill:   Name: alias, alias, ...
+# The name before ":" is what the final file uses; every alias after it is replaced by that name.
+# Capital letters and extra spaces don't matter ("vscode" also matches "VSCode").
+# Names that differ only in capital letters ("git" / "Git") are merged without a line here.
+# Lines starting with # are comments.
+#
+# After a change, run (no API calls):   python3 scripts/merge_skills.py
+
+# ---- languages
+JavaScript: JS, ECMAScript, ES6, Vanilla JS, Vanilla JavaScript
+TypeScript: TS
+Python: Python 3, Python3
+Go: Golang
+C#: C Sharp, CSharp
+Objective-C: Objective C, ObjC
+PL/SQL: PLSQL
+T-SQL: TSQL, Transact-SQL
+
+# ---- web frontend
+HTML: HTML5
+CSS: CSS3
+React: React.js, ReactJS, React JS
+React Native: ReactNative
+Vue.js: Vue, VueJS, Vue 3, Vue3
+Angular: Angular 2+, Angular2, Angular 21
+AngularJS: Angular.js
+Next.js: NextJS
+Nuxt.js: Nuxt, NuxtJS
+Node.js: Node, NodeJS, Node JS
+Express: Express.js, ExpressJS
+Tailwind CSS: Tailwind, TailwindCSS
+
+# ---- backend
+Spring Boot: SpringBoot, Spring-Boot, Spring, Spring Framework
+.NET: .NET Core, dotnet, .NET Framework, NET, .NET 10
+ASP.NET: ASP.NET Core, ASP.NET MVC
+Java EE: J2EE, JEE, Jakarta EE, JavaEE
+Ruby on Rails: Rails, RoR
+
+# ---- databases
+PostgreSQL: Postgres, Postgre, PostgresSQL
+Microsoft SQL Server: MS SQL, MSSQL, MS SQL Server, MS-SQL, SQL Server
+MongoDB: Mongo
+Oracle: Oracle DB, Oracle Database
+Elasticsearch: Elastic Search
+DynamoDB: Amazon DynamoDB, AWS DynamoDB
+
+# ---- cloud
+AWS: Amazon Web Services, Amazon AWS
+Azure: Microsoft Azure, MS Azure
+GCP: Google Cloud Platform, Google Cloud
+AWS Lambda: Lambda
+Microsoft 365: M365, Office 365, O365, MS 365, Microsoft Office 365
+Microsoft Office: MS Office
+OpenShift: Red Hat OpenShift
+
+# ---- DevOps and tools
+Kubernetes: K8s
+GitHub Actions: GitHub Action
+GitLab: GitLab CI, GitLab CI/CD, GitLab-CI
+Visual Studio Code: VS Code, VSCode
+IntelliJ IDEA: IntelliJ
+GitHub Copilot: Copilot
+Power BI: PowerBI, MS Power BI, Microsoft Power BI
+Microsoft Dynamics 365: Dynamics 365, D365, MS Dynamics
+
+# ---- data and AI
+Kafka: Apache Kafka
+Spark: Apache Spark
+Airflow: Apache Airflow
+Hadoop: Apache Hadoop
+scikit-learn: sklearn, scikit learn
+OpenAI API: OpenAI
+ABAP: SAP ABAP
+
+# ---- APIs
+REST: REST API, REST APIs, RESTful, RESTful API, RESTful APIs, REST-API, REST-APIs, RESTful Services, REST Services, RESTful Web Services
+OAuth: OAuth 2.0, OAuth2
+
+# ---- technical fields and concepts
+Machine Learning: ML, Maschinelles Lernen
+Deep Learning: DL
+Artificial Intelligence: AI, KI, Künstliche Intelligenz
+Generative AI: GenAI, Gen AI
+LLMs: LLM, Large Language Models, Large Language Model
+NLP: Natural Language Processing
+CI/CD: CI, CI / CD, CI/CD Pipelines, CI/CD-Pipelines, CI/CD Pipeline, Continuous Integration, Continuous Delivery, Continuous Deployment, Continuous Integration/Continuous Deployment
+Microservices: Microservice, Microservices Architecture, Microservice Architecture, Microservices-Architektur
+Test-Driven Development: TDD
+Domain-Driven Design: DDD
+Infrastructure as Code: IaC
+
+# ---- methods (field "methods")
+Agile: Agile Methods, Agile Methodologies, Agile Development, Agile Software Development, Agile Methoden, agile Arbeitsweise, agiles Arbeiten
+SAFe: Scaled Agile Framework
+Waterfall: Wasserfall
+V-Model: V-Modell
+
+# ---- added after the full run (2026-12-15)
+Windows: Windows 10, Windows 11
+Microsoft Excel: Excel
+Microsoft Entra ID: Entra ID, Azure AD, Azure Active Directory
+OpenID Connect: OIDC
+SAP BTP: SAP Business Technology Platform
+SAPUI5: SAP UI5, UI5
+Amazon S3: S3, AWS S3
+Amazon EKS: AWS EKS, EKS
+Amazon ECS: AWS ECS, ECS
+AWS CloudFormation: CloudFormation
+Argo CD: ArgoCD
+ELK Stack: ELK
+HashiCorp Vault: Vault
+Shell Scripting: Shell, Unix Shell
+Cursor: Cursor AI
+Claude: Claude API
+Magento: Magento 2
+Gulp: Gulp.js
+Pydantic AI: Pydantic.AI
+Google Analytics: Google Analytics 4
+WebSocket: WebSockets
+RAG: Retrieval-Augmented Generation, Retrieval Augmented Generation
+MCP: Model Context Protocol
+IAM: Identity and Access Management
+Cloud Computing: Cloud
+Test Automation: Automated Testing
+Micro Frontends: Microfrontends
+Multi-Cloud: Multicloud
+Data Vault: Data Vault 2.0
+Software-Defined Networking: Software Defined Networking
+Backend Development: Back-End Development
+Frontend Development: Front-End Development
+Full-Stack Development: Fullstack Development

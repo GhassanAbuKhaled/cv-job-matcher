@@ -1,0 +1,11 @@
+data/
+__pycache__/
+.env
+.venv/
+web/node_modules/
+web/dist/
+web/.env
+web/.env*.local
+.github/modernize/
+.superpowers/
+.DS_Store

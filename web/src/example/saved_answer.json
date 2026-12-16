@@ -1,0 +1,33 @@
+{
+  "score": 86,
+  "fit": "good",
+  "matching_skills": [
+    "Linux",
+    "CI/CD",
+    "Build Automation",
+    "Monitoring",
+    "Python",
+    "Git",
+    "Jenkins",
+    "Docker"
+  ],
+  "missing_skills": [
+    "Release Management",
+    "C/C++",
+    "Rust",
+    "GCC",
+    "Ethernet"
+  ],
+  "experience": "About 8 years of DevOps and cloud engineering work with CI/CD, Linux administration and monitoring, which meets the multi-year DevOps requirement, though dedicated software development experience is not shown.",
+  "german": {
+    "needed": "B2 required",
+    "cv_has": "C2",
+    "ok": true
+  },
+  "english": {
+    "needed": "B2 required",
+    "cv_has": "C1",
+    "ok": true
+  },
+  "tip": "Your Linux, CI/CD, Jenkins and Prometheus monitoring background fits this role well. Highlight any release management, build automation and dashboard/reporting work, and add any C/C++ or Rust exposure to cover the development side."
+}

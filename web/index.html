@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CV Match: does your CV fit the job?</title>
+    <meta name="description" content="A small AI model, trained end to end, compares a CV with a German IT job ad: score, fit, skills, languages and a tip. Built and shipped by Ghassan Abu Khaled." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CV Match: does your CV fit the job?" />
+    <meta property="og:description" content="A 4B model fine-tuned on 6,000 teacher-rated CV and job pairs. Try the example." />
+    <meta property="og:image" content="https://ghassanabukhaled.github.io/cv-job-matcher/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#4338ca" />
+    <script>
+      // Set the theme before the first paint (no flash).
+      try {
+        var t = localStorage.getItem('theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        if (t === 'dark') document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
