@@ -5,15 +5,15 @@
 | Web page | `web/` (Vite, React, TypeScript, Tailwind, framer-motion) | **live** at https://ghassanabukhaled.github.io/cv-job-matcher/ since 2026-12-16 |
 | Deploy workflow | `.github/workflows/pages.yml` | runs on every push to `web/**`; first run 2026-12-16: 134 tests passed, deployed |
 | The example's saved answer | `web/src/example/saved_answer.json` | the deployed API's answer, 2026-12-16 (the one real check, below) |
-| Own CVs (upload, paste) | `web/src/components/checker/OwnInput.tsx`, `web/src/lib/pdf.ts` | built and tested, **switched off** (`VITE_OWN_CV`) until the GDPR check |
-| Privacy notice | the "Privacy" dialog in the footer | short notice live; the full notice for own CVs below is a **draft** |
+| Own CVs (upload, paste) | `web/src/components/checker/OwnInput.tsx`, `web/src/lib/pdf.ts` | built and tested, **switched off** (`VITE_OWN_CV`) until the steps of doc 16 |
+| Privacy notice | the "Privacy" dialog in the footer | short notice live (first version); both notices rewritten after the GDPR check, **not yet live**: doc 16 |
 
 The page lets anyone try the model of steps 1–14 in the browser. It never calls Modal itself: it calls
 the Edge Function `cv-match` of step 14, which checks the input, counts the check and only then asks
 the Modal API of step 13.
 
 ```
-page (GitHub Pages)  ──►  Supabase Edge Function cv-match (EU, Frankfurt)  ──►  Modal API (US, step 13)
+page (GitHub Pages)  ──►  Supabase Edge Function cv-match (EU, Frankfurt)  ──►  Modal API (EU since 2026-12-16, doc 16)
   │ removes name and contact in the browser
   │ shows exactly what is sent
   └ asks for consent before any text is sent
@@ -145,7 +145,7 @@ cd web
 npm install
 VITE_MOCK=on npm run dev           # fake backend, no keys: http://localhost:5173/?mock=cold
 VITE_OWN_CV=on VITE_MOCK=on npm run dev   # the same with own CVs switched on
-npm test                           # Vitest: 129 tests
+npm test                           # Vitest: 151 tests
 npm run typecheck && npm run lint
 npm run build                      # web/dist
 ```
@@ -197,94 +197,23 @@ The "Privacy" link in the footer opens a dialog in the page's language. In launc
 **short notice**; with `VITE_OWN_CV=on` it shows the **full notice**. The texts below are the page's
 own (generated from `web/src/i18n/*.ts`), so this doc and the page say the same thing.
 
-### Short notice (launch mode, live)
-
-**English**
-
-- **Who is responsible**: Ghassan Abu Khaled. Contact: the email link at the bottom of this page.
-- **Hosting**: This page is served by GitHub Pages (GitHub Inc., USA). To deliver it, GitHub receives your IP address.
-- **No cookies, no tracking**: This page uses no cookies, no analytics and no fonts from other servers. Your browser keeps only your language and theme (localStorage).
-- **The example and “Run it live”**: “Try an example” wakes the AI through a function at Supabase (EU, Frankfurt); nothing about you is stored. “Run it live” sends the example text through that function to the AI at Modal (USA). For the daily limit, your IP address is turned into a salted hash (HMAC-SHA-256). The address itself is not stored, and the hash is deleted when the day ends (Berlin time). Neither Supabase nor Modal stores the text; the logs hold only lengths and times.
-- **Your own texts**: Checking your own CV is switched off for now. This page sends only the example text.
-- **Your rights**: You can ask for access to, correction or deletion of data about you, and you can complain to a data protection authority. Write to the email address at the bottom of this page.
-
-**Deutsch**
-
-- **Verantwortlich**: Ghassan Abu Khaled. Kontakt: der E-Mail-Link unten auf dieser Seite.
-- **Hosting**: Diese Seite wird von GitHub Pages ausgeliefert (GitHub Inc., USA). Dafür erhält GitHub Ihre IP-Adresse.
-- **Keine Cookies, kein Tracking**: Diese Seite nutzt keine Cookies, keine Analyse und keine Schriften von fremden Servern. Ihr Browser speichert nur Sprache und Design (localStorage).
-- **Das Beispiel und „Live prüfen“**: „Beispiel ansehen“ weckt die KI über eine Funktion bei Supabase (EU, Frankfurt); dabei wird nichts über Sie gespeichert. „Live prüfen“ sendet den Beispieltext über diese Funktion an die KI bei Modal (USA). Für das Tageslimit wird Ihre IP-Adresse in einen gesalzenen Hash (HMAC-SHA-256) umgewandelt. Die Adresse selbst wird nicht gespeichert, der Hash wird am Ende des Tages (Berliner Zeit) gelöscht. Weder Supabase noch Modal speichert den Text; die Logs enthalten nur Längen und Zeiten.
-- **Ihre eigenen Texte**: Die Prüfung eigener Lebensläufe ist vorerst ausgeschaltet. Diese Seite sendet nur den Beispieltext.
-- **Ihre Rechte**: Sie können Auskunft, Berichtigung oder Löschung Ihrer Daten verlangen und sich bei einer Datenschutzbehörde beschweren. Schreiben Sie an die E-Mail-Adresse unten auf dieser Seite.
-
-**العربية**
-
-- **المسؤول**: غسان أبو خالد. للتواصل: رابط البريد الإلكتروني أسفل هذه الصفحة.
-- **الاستضافة**: تُقدَّم هذه الصفحة عبر GitHub Pages (شركة GitHub، الولايات المتحدة). ولتقديمها يتلقى GitHub عنوان IP الخاص بك.
-- **لا ملفات تعريف ارتباط، ولا تتبّع**: لا تستخدم هذه الصفحة ملفات تعريف الارتباط ولا أدوات تحليل ولا خطوطًا من خوادم أخرى. يحفظ متصفحك اللغة والمظهر فقط (localStorage).
-- **المثال و«شغّله مباشرةً»**: زر «جرّب مثالًا» يوقظ الذكاء الاصطناعي عبر دالة لدى Supabase (الاتحاد الأوروبي، فرانكفورت)، ولا يُخزَّن شيء عنك. وزر «شغّله مباشرةً» يرسل نص المثال عبر هذه الدالة إلى الذكاء الاصطناعي لدى Modal (الولايات المتحدة). ولأجل الحد اليومي، يُحوَّل عنوان IP الخاص بك إلى قيمة تجزئة مملّحة (HMAC-SHA-256). لا يُخزَّن العنوان نفسه، وتُحذف قيمة التجزئة بانتهاء اليوم (بتوقيت برلين). لا تخزّن Supabase ولا Modal النص؛ وتحتوي السجلات على الأطوال والأوقات فقط.
-- **نصوصك الخاصة**: فحص سيرتك الذاتية متوقف حاليًا. ترسل هذه الصفحة نص المثال فقط.
-- **حقوقك**: يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها، ويمكنك تقديم شكوى إلى هيئة حماية البيانات. راسل عنوان البريد الإلكتروني أسفل هذه الصفحة.
-
-### Full notice for own CVs (option A)
-
-> **Draft: check before switching on (GDPR check, Modal's data processing agreement).** It is
-> already in the page's code and shown only with `VITE_OWN_CV=on`. The GitHub privacy statement is
-> linked under "Hosting" in both notices.
-
-**English**
-
-- **Who is responsible**: Ghassan Abu Khaled. Contact: the email link at the bottom of this page.
-- **Hosting**: This page is served by GitHub Pages (GitHub Inc., USA). To deliver it, GitHub receives your IP address.
-- **No cookies, no tracking**: This page uses no cookies, no analytics and no fonts from other servers. Your browser keeps only your language and theme (localStorage).
-- **When the page opens**: When this page opens, it wakes the AI through the function at Supabase (EU, Frankfurt), so that your check is faster. Supabase receives your IP address for this; nothing about you is stored.
-- **The example and “Run it live”**: “Try an example” wakes the AI through a function at Supabase (EU, Frankfurt); nothing about you is stored. “Run it live” sends the example text through that function to the AI at Modal (USA). For the daily limit, your IP address is turned into a salted hash (HMAC-SHA-256). The address itself is not stored, and the hash is deleted when the day ends (Berlin time). Neither Supabase nor Modal stores the text; the logs hold only lengths and times.
-- **Your CV and the job ad**: When you check your own CV, the page sends three texts: the CV as shown in the preview, the job title and the job ad. They are used only to compute this one answer.
-- **Cleaning in your browser**: Before anything is sent, your browser removes the name, email, phone number, address, profile links and date of birth from the CV, and shows you the result to check and edit. The rules can miss something; what you send is your decision.
-- **Where the texts go**: The texts go to a function at Supabase (EU, Frankfurt) and from there to the AI at Modal (USA). This is a transfer to a country outside the EU. Neither stores the texts; the logs hold only lengths and times. For the daily limit, your IP address is turned into a salted hash (HMAC-SHA-256), which is deleted when the day ends (Berlin time).
-- **Legal basis**: Your consent (Art. 6(1)(a) GDPR, and Art. 49(1)(a) GDPR for the transfer to the USA), given with the checkbox before each check. You can withdraw it at any time by not sending a check; texts already sent are not kept anyway.
-- **Your rights**: You can ask for access to, correction or deletion of data about you, and you can complain to a data protection authority. Write to the email address at the bottom of this page.
-
-**Deutsch**
-
-- **Verantwortlich**: Ghassan Abu Khaled. Kontakt: der E-Mail-Link unten auf dieser Seite.
-- **Hosting**: Diese Seite wird von GitHub Pages ausgeliefert (GitHub Inc., USA). Dafür erhält GitHub Ihre IP-Adresse.
-- **Keine Cookies, kein Tracking**: Diese Seite nutzt keine Cookies, keine Analyse und keine Schriften von fremden Servern. Ihr Browser speichert nur Sprache und Design (localStorage).
-- **Beim Öffnen der Seite**: Wenn diese Seite geöffnet wird, weckt sie die KI über die Funktion bei Supabase (EU, Frankfurt), damit Ihre Prüfung schneller geht. Supabase erhält dafür Ihre IP-Adresse; dabei wird nichts über Sie gespeichert.
-- **Das Beispiel und „Live prüfen“**: „Beispiel ansehen“ weckt die KI über eine Funktion bei Supabase (EU, Frankfurt); dabei wird nichts über Sie gespeichert. „Live prüfen“ sendet den Beispieltext über diese Funktion an die KI bei Modal (USA). Für das Tageslimit wird Ihre IP-Adresse in einen gesalzenen Hash (HMAC-SHA-256) umgewandelt. Die Adresse selbst wird nicht gespeichert, der Hash wird am Ende des Tages (Berliner Zeit) gelöscht. Weder Supabase noch Modal speichert den Text; die Logs enthalten nur Längen und Zeiten.
-- **Ihr Lebenslauf und die Stellenanzeige**: Wenn Sie Ihren eigenen Lebenslauf prüfen, sendet die Seite drei Texte: den Lebenslauf wie in der Vorschau, den Stellentitel und die Anzeige. Sie werden nur für diese eine Antwort verwendet.
-- **Bereinigung im Browser**: Bevor etwas gesendet wird, entfernt Ihr Browser Name, E-Mail, Telefonnummer, Adresse, Profil-Links und Geburtsdatum aus dem Lebenslauf und zeigt Ihnen das Ergebnis zum Prüfen und Bearbeiten. Die Regeln können etwas übersehen; was Sie senden, entscheiden Sie.
-- **Wohin die Texte gehen**: Die Texte gehen an eine Funktion bei Supabase (EU, Frankfurt) und von dort an die KI bei Modal (USA). Das ist eine Übermittlung in ein Land außerhalb der EU. Keiner der beiden speichert die Texte; die Logs enthalten nur Längen und Zeiten. Für das Tageslimit wird Ihre IP-Adresse in einen gesalzenen Hash (HMAC-SHA-256) umgewandelt, der am Ende des Tages (Berliner Zeit) gelöscht wird.
-- **Rechtsgrundlage**: Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, für die Übermittlung in die USA Art. 49 Abs. 1 lit. a DSGVO), erteilt mit dem Häkchen vor jedem Check. Sie können sie jederzeit widerrufen, indem Sie keinen Check senden; bereits gesendete Texte werden ohnehin nicht aufbewahrt.
-- **Ihre Rechte**: Sie können Auskunft, Berichtigung oder Löschung Ihrer Daten verlangen und sich bei einer Datenschutzbehörde beschweren. Schreiben Sie an die E-Mail-Adresse unten auf dieser Seite.
-
-**العربية**
-
-- **المسؤول**: غسان أبو خالد. للتواصل: رابط البريد الإلكتروني أسفل هذه الصفحة.
-- **الاستضافة**: تُقدَّم هذه الصفحة عبر GitHub Pages (شركة GitHub، الولايات المتحدة). ولتقديمها يتلقى GitHub عنوان IP الخاص بك.
-- **لا ملفات تعريف ارتباط، ولا تتبّع**: لا تستخدم هذه الصفحة ملفات تعريف الارتباط ولا أدوات تحليل ولا خطوطًا من خوادم أخرى. يحفظ متصفحك اللغة والمظهر فقط (localStorage).
-- **عند فتح الصفحة**: عند فتح هذه الصفحة، توقظ الذكاء الاصطناعي عبر الدالة لدى Supabase (الاتحاد الأوروبي، فرانكفورت) ليكون فحصك أسرع. تتلقى Supabase عنوان IP الخاص بك لهذا الغرض، ولا يُخزَّن شيء عنك.
-- **المثال و«شغّله مباشرةً»**: زر «جرّب مثالًا» يوقظ الذكاء الاصطناعي عبر دالة لدى Supabase (الاتحاد الأوروبي، فرانكفورت)، ولا يُخزَّن شيء عنك. وزر «شغّله مباشرةً» يرسل نص المثال عبر هذه الدالة إلى الذكاء الاصطناعي لدى Modal (الولايات المتحدة). ولأجل الحد اليومي، يُحوَّل عنوان IP الخاص بك إلى قيمة تجزئة مملّحة (HMAC-SHA-256). لا يُخزَّن العنوان نفسه، وتُحذف قيمة التجزئة بانتهاء اليوم (بتوقيت برلين). لا تخزّن Supabase ولا Modal النص؛ وتحتوي السجلات على الأطوال والأوقات فقط.
-- **سيرتك الذاتية وإعلان الوظيفة**: عند فحص سيرتك الذاتية، ترسل الصفحة ثلاثة نصوص: السيرة كما تظهر في المعاينة، والمسمى الوظيفي، وإعلان الوظيفة. ولا تُستخدم إلا لحساب هذه الإجابة الواحدة.
-- **التنظيف في متصفحك**: قبل إرسال أي شيء، يحذف متصفحك من السيرة الذاتية الاسم والبريد الإلكتروني ورقم الهاتف والعنوان وروابط الملفات الشخصية وتاريخ الميلاد، ويعرض لك النتيجة لمراجعتها وتعديلها. قد تفوت القواعدَ أشياء؛ وما ترسله قرارك.
-- **إلى أين تذهب النصوص**: تذهب النصوص إلى دالة لدى Supabase (الاتحاد الأوروبي، فرانكفورت) ومنها إلى الذكاء الاصطناعي لدى Modal (الولايات المتحدة). وهذا نقل إلى بلد خارج الاتحاد الأوروبي. لا يخزّن أيٌّ منهما النصوص؛ وتحتوي السجلات على الأطوال والأوقات فقط. ولأجل الحد اليومي، يُحوَّل عنوان IP الخاص بك إلى قيمة تجزئة مملّحة (HMAC-SHA-256) تُحذف بانتهاء اليوم (بتوقيت برلين).
-- **الأساس القانوني**: موافقتك (المادة 6(1)(أ) من اللائحة العامة لحماية البيانات، والمادة 49(1)(أ) للنقل إلى الولايات المتحدة)، التي تمنحها بعلامة الاختيار قبل كل فحص. ويمكنك سحبها في أي وقت بعدم إرسال فحص؛ فالنصوص المرسلة لا تُحفظ أصلًا.
-- **حقوقك**: يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها، ويمكنك تقديم شكوى إلى هيئة حماية البيانات. راسل عنوان البريد الإلكتروني أسفل هذه الصفحة.
+The live short notice is the version of the first deploy (see git history). Both notices were
+rewritten with the facts of the GDPR check (the Modal API in the EU, Modal keeps requests up to 7
+days, Supabase's request log keeps IP addresses for 1 day, the function pinned to Frankfurt). The
+texts as the page will show them, in English, German and Arabic: **doc 16, section 4**. The dialog
+now has its own email link, because the open dialog covers the footer.
 
 ## Switching own CVs on
 
-1. Do the GDPR check: the full notice above (draft), Modal's data processing agreement and the
-   transfer to the USA, Supabase's agreement, and whether an Impressum is needed.
-2. Change the full notice in `web/src/i18n/en.ts`, `de.ts`, `ar.ts` (`privacy.full.*`) if the check
-   asks for it, and update this doc.
-3. Set the repository variable `VITE_OWN_CV` to `on` and run the workflow (Actions → Deploy the web
-   page → Run workflow).
-4. Check the page: the upload and paste fields, the editable preview, the consent box, the full
-   notice. To switch off again, delete the variable and run the workflow.
+See the checklist in **doc/16_own_cv_launch.md**: the Modal EU deploy, the new `MODAL_API_URL`, the
+Impressum (`web/src/content/impressum.ts`; an own-CV build stops while it is empty), then the
+repository variable `VITE_OWN_CV` = `on`. To switch off again, delete the variable and run the
+workflow.
 
 ## Tests
 
-`npm test` (Vitest with jsdom and Testing Library), 134 tests in 18 files:
+`npm test` (Vitest with jsdom and Testing Library), 151 tests in 19 files (doc 16 added 17: consent,
+edits and locks during a check, the region pin, the Arabic button, the email link, the Impressum):
 
 - **cleaning**: names, emails, phones, streets, postal codes, links, dates of birth, and what must stay
   (date ranges, `24/7`, `TU Darmstadt, 64289 Darmstadt`, years); the example cleans to the step-6 text

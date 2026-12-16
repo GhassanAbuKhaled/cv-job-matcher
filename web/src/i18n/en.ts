@@ -21,7 +21,7 @@ export const en = {
   'hero.checkMine': 'Check my CV',
   'hero.fact.model': 'A 4B model, fine-tuned with LoRA',
   'hero.fact.error': 'Off by {n} points on average',
-  'hero.fact.gpu': 'Runs on a GPU in the US',
+  'hero.fact.gpu': 'Runs on a GPU in the EU',
   'hero.card.label': 'A real answer of the model',
   'hero.card.job': 'Senior DevOps CV vs. a DevOps job ad',
 
@@ -65,15 +65,15 @@ export const en = {
   'removed.link': 'Profile link',
   'removed.birthdate': 'Date of birth',
   'checker.consent':
-    'I agree that this text is sent for the check. It goes through a server in the EU (Supabase, Frankfurt) to the AI on servers in the US (Modal). Neither stores it.',
-  'checker.usNote': 'The AI runs on servers in the US.',
+    'I agree that this text is sent for the check: through Supabase in Frankfurt to the AI at Modal in the EU, which deletes it after 7 days at the latest.',
+  'checker.regionNote': 'The AI runs on servers in the EU.',
   'checker.showExample': 'Show the example result',
   'checker.check': 'Check the fit',
   'checker.tooLong': 'Too long',
 
   'loading.title': 'Checking',
   'loading.savedTitle': 'Showing the saved answer',
-  'loading.step.wake': 'Waking up the AI… (~1 min)',
+  'loading.step.wake': 'Waking up the AI… (~2 min)',
   'loading.step.read': 'Reading your CV…',
   'loading.step.compare': 'Comparing…',
   'loading.slow': 'The AI may still be starting. This can take up to 2 minutes.',
@@ -165,7 +165,7 @@ export const en = {
   'about.responsible.title': 'Responsible by design',
   'about.responsible.1': 'Your browser removes the name and contact details before anything is sent.',
   'about.responsible.2': 'You see exactly what is sent, and no text is sent without your consent.',
-  'about.responsible.3': 'No CV, job ad or answer is stored. The logs hold only lengths and times.',
+  'about.responsible.3': 'This page and its server keep no CV, job ad or answer; the AI service deletes them after 7 days at the latest. The logs hold only lengths and times.',
   'about.responsible.4': 'Daily limits ({perVisitor} per visitor, {perDay} in all) cap the cost. The model’s key stays on the server.',
   'about.links.title': 'Code and contact',
   'about.links.github': 'Code and docs on GitHub',
@@ -173,43 +173,56 @@ export const en = {
   'about.links.email': 'Email',
 
   'footer.privacy': 'Privacy',
+  'footer.impressum': 'Legal notice',
+  'legal.toFill': '[to fill in]',
   'footer.license': 'MIT license',
   'footer.copyright': '© 2026 Ghassan Abu Khaled',
 
   'privacy.title': 'Privacy',
   'privacy.close': 'Close',
   'privacy.githubLink': 'GitHub’s privacy statement',
+  'privacy.emailLink': 'Send an email',
   'privacy.who.title': 'Who is responsible',
-  'privacy.who.body': 'Ghassan Abu Khaled. Contact: the email link at the bottom of this page.',
+  'privacy.who.body': 'Ghassan Abu Khaled. Contact:',
   'privacy.hosting.title': 'Hosting',
   'privacy.hosting.body':
-    'This page is served by GitHub Pages (GitHub Inc., USA). To deliver it, GitHub receives your IP address.',
+    'This page is served by GitHub Pages (GitHub Inc., USA). To deliver it, GitHub receives your IP address and keeps it in its logs for security purposes; GitHub does not say for how long. GitHub is certified under the EU-U.S. Data Privacy Framework. Legal basis: Art. 6(1)(f) GDPR, my interest in delivering this page safely.',
   'privacy.tracking.title': 'No cookies, no tracking',
   'privacy.tracking.body':
     'This page uses no cookies, no analytics and no fonts from other servers. Your browser keeps only your language and theme (localStorage).',
   'privacy.short.example.title': 'The example and “Run it live”',
   'privacy.short.example.body':
-    '“Try an example” wakes the AI through a function at Supabase (EU, Frankfurt); nothing about you is stored. “Run it live” sends the example text through that function to the AI at Modal (USA). For the daily limit, your IP address is turned into a salted hash (HMAC-SHA-256). The address itself is not stored, and the hash is deleted when the day ends (Berlin time). Neither Supabase nor Modal stores the text; the logs hold only lengths and times.',
+    '“Try an example” wakes the AI through a function at Supabase in Frankfurt; no text is sent. “Run it live” sends the example text (a made-up CV) through that function to the AI at Modal, which runs in the EU and keeps the request for up to 7 days. Supabase’s request log keeps your IP address for 1 day. For the daily limit, your IP address is also turned into a salted hash (HMAC-SHA-256), which is deleted with the first check after the day ends (Berlin time).',
   'privacy.short.text.title': 'Your own texts',
   'privacy.short.text.body': 'Checking your own CV is switched off for now. This page sends only the example text.',
+  'privacy.full.who.body': '{name}, {address}. Contact:',
   'privacy.full.open.title': 'When the page opens',
   'privacy.full.open.body':
-    'When this page opens, it wakes the AI through the function at Supabase (EU, Frankfurt), so that your check is faster. Supabase receives your IP address for this; nothing about you is stored.',
+    'When this page opens, it wakes the AI through a function at Supabase in Frankfurt, so that your check is faster; “Try an example” does the same. No text is sent. Supabase’s request log keeps your IP address and technical data of the request (time, browser, the approximate place derived from the IP address) for 1 day.',
   'privacy.full.what.title': 'Your CV and the job ad',
   'privacy.full.what.body':
-    'When you check your own CV, the page sends three texts: the CV as shown in the preview, the job title and the job ad. They are used only to compute this one answer.',
+    'When you check a CV, the page sends three texts: the CV as shown in the preview, the job title and the job ad. “Run it live” sends the example’s texts in the same way. They are used only to compute this one answer, never to train a model. Please leave out what you do not want to send, above all sensitive details such as health, religion or political views.',
   'privacy.full.cleaning.title': 'Cleaning in your browser',
   'privacy.full.cleaning.body':
     'Before anything is sent, your browser removes the name, email, phone number, address, profile links and date of birth from the CV, and shows you the result to check and edit. The rules can miss something; what you send is your decision.',
   'privacy.full.where.title': 'Where the texts go',
   'privacy.full.where.body':
-    'The texts go to a function at Supabase (EU, Frankfurt) and from there to the AI at Modal (USA). This is a transfer to a country outside the EU. Neither stores the texts; the logs hold only lengths and times. For the daily limit, your IP address is turned into a salted hash (HMAC-SHA-256), which is deleted when the day ends (Berlin time).',
+    'The texts go to a function at Supabase in Frankfurt (pinned there, wherever you are) and from there to the AI at Modal. Modal receives them in Dublin and computes the answer on servers in the EU. Supabase does not store the texts. Modal keeps the request and the answer for up to 7 days to run its service, then deletes them.',
+  'privacy.full.storage.title': 'How long data is kept',
+  'privacy.full.storage.body':
+    'The texts and the answer: not by this page and not by Supabase; by Modal for up to 7 days.\nYour IP address: in Supabase’s request log for 1 day; at GitHub, see GitHub’s privacy statement.\nThe salted hash of your IP address (for the daily limit): until the day ends (Berlin time); it is deleted with the first check after that.\nThe number of checks per day, without any data about you: 90 days.\nThe logs of the function and of the AI: only lengths, times and status, no texts and no IP addresses.',
+  'privacy.full.processors.title': 'Service providers',
+  'privacy.full.processors.body':
+    'Supabase (Supabase Pte. Ltd., Singapore; servers in Frankfurt) and Modal (Modal Labs, Inc., USA; servers in the EU) process the data for me, under the data processing agreements that are part of their terms (Art. 28 GDPR). Both companies, and some of their sub-processors, are outside the EU and may access data to run and support their services; Modal keeps its logs in the USA. For this, the agreements include the EU Standard Contractual Clauses (Art. 46(2)(c) GDPR). Neither company is certified under the EU-U.S. Data Privacy Framework.',
   'privacy.full.basis.title': 'Legal basis',
   'privacy.full.basis.body':
-    'Your consent (Art. 6(1)(a) GDPR, and Art. 49(1)(a) GDPR for the transfer to the USA), given with the checkbox before each check. You can withdraw it at any time by not sending a check; texts already sent are not kept anyway.',
+    'Sending the texts: your consent (Art. 6(1)(a) GDPR), given with the checkbox before each check; after an answer the box is empty again. You can withdraw your consent at any time with effect for the future, by email; texts already sent are deleted by Modal after 7 days at the latest. Waking the AI, the daily limit and the logs: my legitimate interest in a fast and safe page whose costs stay capped (Art. 6(1)(f) GDPR). Giving the texts is voluntary; without them there is no check.',
+  'privacy.full.decision.title': 'No automated decision',
+  'privacy.full.decision.body':
+    'The score is an estimate by an AI model, shown only to you. It is not a decision about you and is not passed on to anyone.',
   'privacy.rights.title': 'Your rights',
   'privacy.rights.body':
-    'You can ask for access to, correction or deletion of data about you, and you can complain to a data protection authority. Write to the email address at the bottom of this page.',
+    'You have the right of access (Art. 15 GDPR), to correction (Art. 16), deletion (Art. 17) and restriction of processing (Art. 18), to data portability (Art. 20), and to object to processing based on legitimate interest (Art. 21). You can withdraw a consent at any time (Art. 7(3)) and complain to a data protection authority, for example the one where you live (Art. 77). As this page keeps no texts and no IP addresses, I can usually not find any data about you. Write to me:',
 } as const
 
 export type Dict = Record<keyof typeof en, string>

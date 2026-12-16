@@ -67,7 +67,7 @@ export function ConsentBox({ checked, onChange }: { checked: boolean; onChange: 
       </label>
       <p className="flex items-center gap-1.5 text-xs text-muted">
         <Globe className="size-3.5" aria-hidden />
-        {t('checker.usNote')}
+        {t('checker.regionNote')}
       </p>
     </div>
   )

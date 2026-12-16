@@ -3,7 +3,8 @@
 // tab shows the right step as soon as it is visible again.
 import type { WarmupState } from './api'
 
-export const WAKE_MS = 85_000
+// From the warmup to a ready model in Modal's EU region: about 104 s (doc 16; in the US it was 89 s).
+export const WAKE_MS = 105_000
 export const READING_MS = 2_000
 export const SLOW_HINT_MS = 15_000
 export const ELAPSED_FROM_MS = 10_000
@@ -18,7 +19,7 @@ export interface LoadingView {
   showElapsed: boolean
 }
 
-/** The time the model is probably still loading: a `warming` (or still `pending`) warmup less than 85 s ago. */
+/** The time the model is probably still loading: a `warming` (or still `pending`) warmup less than WAKE_MS ago. */
 export function wakeWindow(w: WarmupState | null, startedAt: number): { wakeFrom: number; wakeUntil: number } {
   if ((w?.status === 'warming' || w?.status === 'pending') && startedAt < w.at + WAKE_MS) return { wakeFrom: w.at, wakeUntil: w.at + WAKE_MS }
   return { wakeFrom: 0, wakeUntil: 0 }

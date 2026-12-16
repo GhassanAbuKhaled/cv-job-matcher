@@ -4,15 +4,16 @@ import { loadingView, wakeWindow } from './loading'
 const S = 1_000_000
 const awake = { wakeFrom: 0, wakeUntil: 0 }
 
-it('wake window only for a warming warmup under 85 s old', () => {
-  expect(wakeWindow({ status: 'warming', at: S }, S + 30_000)).toEqual({ wakeFrom: S, wakeUntil: S + 85_000 })
-  expect(wakeWindow({ status: 'warming', at: S }, S + 90_000)).toEqual(awake)
+// 105 s: from the warmup to a ready model in Modal's EU region (doc 16: a cold request took 110 s).
+it('wake window only for a warming warmup under 105 s old', () => {
+  expect(wakeWindow({ status: 'warming', at: S }, S + 30_000)).toEqual({ wakeFrom: S, wakeUntil: S + 105_000 })
+  expect(wakeWindow({ status: 'warming', at: S }, S + 106_000)).toEqual(awake)
   expect(wakeWindow({ status: 'skipped', at: S }, S + 1)).toEqual(awake)
   expect(wakeWindow(null, S)).toEqual(awake)
 })
 
 it('a warmup still on its way counts as waking (the first answer can take 10 s)', () => {
-  expect(wakeWindow({ status: 'pending', at: S }, S + 5_000)).toEqual({ wakeFrom: S, wakeUntil: S + 85_000 })
+  expect(wakeWindow({ status: 'pending', at: S }, S + 5_000)).toEqual({ wakeFrom: S, wakeUntil: S + 105_000 })
 })
 
 it('step 1 with progress while waking', () => {

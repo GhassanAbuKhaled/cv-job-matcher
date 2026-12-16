@@ -28,7 +28,7 @@ export const FACTS = {
   fairnessTestCvs: 120, // doc 11
   apiGpu: 'L4', // doc 13
   secondsWarm: 7, // doc 13
-  secondsCold: 80, // doc 13: 82 s first request
+  secondsCold: 110, // doc 16: 110 s, first request after sleeping, Modal EU (doc 13, US: 82 s)
   limitPerVisitor: 5, // doc 14
   limitPerDay: 50, // doc 14
 } as const

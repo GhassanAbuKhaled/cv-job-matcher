@@ -90,8 +90,9 @@ function PreviewPanel({ checker }: { checker: Checker }) {
                 aria-label={t('checker.preview.title')}
                 dir="auto"
                 value={previewText}
+                readOnly={loading}
                 onChange={(e) => checker.setPreviewText(e.target.value)}
-                className="h-[26rem] w-full resize-y rounded-xl border border-line bg-surface-2/70 p-4 text-sm leading-relaxed"
+                className="h-[26rem] w-full resize-y rounded-xl border border-line bg-surface-2/70 p-4 text-sm leading-relaxed read-only:text-muted"
               />
               <p className="mt-2 text-xs text-muted">{t('checker.preview.editHint')}</p>
             </>

@@ -8,7 +8,7 @@ import { extractPdfText, PDF_MAX_BYTES } from '../../lib/pdf'
 import { Button } from '../ui/Button'
 import { CharCounter } from './parts'
 
-const field = 'w-full rounded-xl border border-line bg-surface px-4 py-3 text-[0.95rem] placeholder:text-muted/70'
+const field = 'w-full rounded-xl border border-line bg-surface px-4 py-3 text-[0.95rem] placeholder:text-muted/70 read-only:bg-surface-2/60'
 
 /** Own-CV mode only (VITE_OWN_CV=on): PDF drop or paste, job title and ad. */
 export function OwnInput({ checker }: { checker: Checker }) {
@@ -17,8 +17,9 @@ export function OwnInput({ checker }: { checker: Checker }) {
   const [pdf, setPdf] = useState<'idle' | 'reading' | 'empty' | 'error'>('idle')
   const total = checker.cvInput.length + checker.jobTitle.length + checker.jobDescription.length
 
+  const locked = checker.loading // a check runs: the texts stay as sent
   const readFile = async (file: File | undefined) => {
-    if (!file) return
+    if (!file || locked) return
     if (!/\.pdf$/i.test(file.name) || file.size > PDF_MAX_BYTES) return setPdf('error')
     setPdf('reading')
     try {
@@ -47,12 +48,13 @@ export function OwnInput({ checker }: { checker: Checker }) {
             onDragOver={(e) => (e.preventDefault(), setDrag(true))}
             onDragLeave={() => setDrag(false)}
             onDrop={onDrop}
-            className={`flex cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed px-4 py-6 text-center text-sm transition-colors ${drag ? 'border-accent bg-accent/5' : 'border-line hover:border-accent/60'}`}
+            className={`flex cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed px-4 py-6 text-center text-sm transition-colors ${drag ? 'border-accent bg-accent/5' : 'border-line hover:border-accent/60'} ${locked ? 'pointer-events-none opacity-60' : ''}`}
           >
             {pdf === 'reading' ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : <FileUp className="size-5 text-accent" aria-hidden />}
             <span>{pdf === 'reading' ? t('checker.cv.pdfReading') : drag ? t('checker.cv.dropActive') : t('checker.cv.drop')}</span>
             <input
               type="file"
+              disabled={locked}
               accept="application/pdf,.pdf"
               aria-label={t('checker.cv.drop')}
               className="sr-only"
@@ -72,6 +74,7 @@ export function OwnInput({ checker }: { checker: Checker }) {
             id="cv-input"
             dir="auto"
             value={checker.cvInput}
+            readOnly={locked}
             onChange={(e) => checker.setCvInput(e.target.value)}
             placeholder={t('checker.cv.placeholder')}
             className={`${field} min-h-72 flex-1 resize-y`}
@@ -87,6 +90,7 @@ export function OwnInput({ checker }: { checker: Checker }) {
             id="job-title"
             dir="auto"
             value={checker.jobTitle}
+            readOnly={locked}
             onChange={(e) => checker.setJobTitle(e.target.value)}
             placeholder={t('checker.job.titlePlaceholder')}
             className={field}
@@ -99,6 +103,7 @@ export function OwnInput({ checker }: { checker: Checker }) {
             id="job-description"
             dir="auto"
             value={checker.jobDescription}
+            readOnly={locked}
             onChange={(e) => checker.setJobDescription(e.target.value)}
             placeholder={t('checker.job.descriptionPlaceholder')}
             className={`${field} min-h-72 flex-1 resize-y`}
@@ -109,7 +114,7 @@ export function OwnInput({ checker }: { checker: Checker }) {
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="ghost" onClick={checker.loadExample}>
+          <Button variant="ghost" disabled={locked} onClick={checker.loadExample}>
             {t('checker.loadExample')}
           </Button>
           {total > LIMITS.total && (

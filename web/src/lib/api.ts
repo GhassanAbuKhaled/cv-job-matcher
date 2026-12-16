@@ -11,7 +11,11 @@ export type MatchOutcome =
   | { ok: true; answer: MatchAnswer }
   | { ok: false; status: number; code: string; message: string; retryAfterS: number | null }
 
-const endpoint = () => `${config.supabaseUrl}/functions/v1/cv-match`
+// Supabase runs a function in the region closest to the visitor unless it is pinned. Pinned to
+// Frankfurt, so the texts are handled in the EU wherever the visitor is (doc 16). The query
+// parameter is Supabase's way for browsers (a header would need a CORS change).
+export const FUNCTION_REGION = 'eu-central-1'
+const endpoint = () => `${config.supabaseUrl}/functions/v1/cv-match?forceFunctionRegion=${FUNCTION_REGION}`
 const headers = () => ({ apikey: config.publishableKey, 'Content-Type': 'application/json' })
 
 let warmup: Promise<WarmupState> | null = null

@@ -9,3 +9,6 @@ web/.env*.local
 .github/modernize/
 .superpowers/
 .DS_Store
+
+# Private legal documents (record of processing, DPIA): never in the public repository
+private/

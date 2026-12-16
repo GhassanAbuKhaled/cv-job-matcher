@@ -10,5 +10,5 @@ it('facts match docs 1–14', () =>
     meanError: 3.0, meanErrorBase: 12.8, fitSame: 92.3, fitSameBase: 42.7, skillsF1: 0.9,
     newStyleMeanError: 3.5, newStyleFitSame: 88,
     fairnessGap: 1.8, fairnessGapTeacher: 2.0, fairnessTestCvs: 120,
-    apiGpu: 'L4', secondsWarm: 7, secondsCold: 80, limitPerVisitor: 5, limitPerDay: 50,
+    apiGpu: 'L4', secondsWarm: 7, secondsCold: 110, limitPerVisitor: 5, limitPerDay: 50,
   }))

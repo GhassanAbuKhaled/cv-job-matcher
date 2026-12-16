@@ -31,7 +31,8 @@ describe('postMatch', () => {
     fetchMock.mockResolvedValue(res(200, JSON.stringify(EXAMPLE.savedAnswer)))
     expect(await postMatch(input, sig())).toEqual({ ok: true, answer: EXAMPLE.savedAnswer })
     const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe('https://x.supabase.co/functions/v1/cv-match')
+    // Pinned to Frankfurt: by default Supabase runs the function in the region closest to the visitor.
+    expect(url).toBe('https://x.supabase.co/functions/v1/cv-match?forceFunctionRegion=eu-central-1')
     expect(init.method).toBe('POST')
     expect(init.headers).toMatchObject({ apikey: 'pk', 'Content-Type': 'application/json' })
     expect(JSON.parse(init.body)).toEqual({ action: 'match', ...input })
@@ -97,6 +98,7 @@ describe('warmup', () => {
     expect(b).toBe(a)
     expect(getWarmup()).toBe(a)
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ action: 'warmup' })
+    expect(fetchMock.mock.calls[0][0]).toBe('https://x.supabase.co/functions/v1/cv-match?forceFunctionRegion=eu-central-1')
     resetApiForTests()
     fetchMock.mockRejectedValue(new TypeError('x'))
     expect((await ensureWarmup()).status).toBe('error')

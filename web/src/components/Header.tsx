@@ -4,7 +4,10 @@ import { LANGS, useI18n, type Lang } from '../i18n/I18nProvider'
 import { useTheme } from '../theme/ThemeProvider'
 import { BrandMark } from './ui/BrandIcons'
 
+// Each label in its own language and direction (dir isolates it), so "عربي" reads right to left
+// in every browser, also inside the left-to-right English and German pages.
 const LANG_LABEL: Record<Lang, string> = { en: 'EN', de: 'DE', ar: 'عربي' }
+const LANG_DIR: Record<Lang, 'ltr' | 'rtl'> = { en: 'ltr', de: 'ltr', ar: 'rtl' }
 
 export function Header() {
   const { t, lang, setLang } = useI18n()
@@ -56,6 +59,7 @@ export function Header() {
                 key={l}
                 type="button"
                 lang={l}
+                dir={LANG_DIR[l]}
                 aria-pressed={lang === l}
                 onClick={() => setLang(l)}
                 className={`h-8 min-w-9 rounded-full px-2 text-xs font-semibold sm:min-w-10 sm:px-2.5 transition-colors ${lang === l ? 'bg-ink text-bg' : 'text-muted hover:text-ink'}`}

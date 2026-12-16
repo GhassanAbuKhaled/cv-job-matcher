@@ -5,9 +5,11 @@ Reads   data/train/test.jsonl, test_ids.txt     the pairs and the teacher's answ
         data/eval/answers_trained.jsonl         step 11's answers (A100), to check the prompt and the answer
         .env or the environment                 CV_JOB_API_KEY (and CV_JOB_API_URL if --url is not given)
 Writes  data/api/test_results.json, data/api/test_report.md     (--cold-only: data/api/cold_starts.jsonl)
+        with --label eu: test_results_eu.json, test_report_eu.md
 
     .venv/bin/python scripts/test_api.py --url https://...modal.run    # full test
     .venv/bin/python scripts/test_api.py --url https://...modal.run --cold-only
+    .venv/bin/python scripts/test_api.py --url https://...modal.run --label eu --price-factor 1.15   # EU region
 
 The full test, in this order:
  1. /health, a missing key, a wrong key, too long input: answered by the front, the GPU stays asleep
@@ -163,11 +165,11 @@ def check(results, name, ok, detail=""):
     print(f"  [{'OK ' if ok else 'FAIL'}] {name}{': ' + detail if detail else ''}", flush=True)
 
 
-def run_full(url, key):
+def run_full(url, key, price_factor=1.0):
     all_pairs = pairs()
     chosen = pick(all_pairs)
     results = {"url": url, "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-               "pairs": chosen, "checks": []}
+               "pairs": chosen, "checks": [], "price_factor": price_factor}
 
     print("1. Front only (the GPU must stay asleep)")
     status, body, _, s = call(url, "/health")
@@ -262,16 +264,18 @@ def run_full(url, key):
 
 
 def cost(results):
+    factor = results.get("price_factor", 1.0)   # Modal's region multiplier (doc 16: 1.15 for region="eu")
+    gpu_s, front_s = GPU_CONTAINER_S * factor, FRONT_CONTAINER_S * factor
     warm = statistics.median(r["seconds"] for r in results["warm"] if r["status"] == 200)
     par = results["parallel"]["wall_seconds"] / results["parallel"]["requests"]
     cold = results["first"]["seconds"]
-    lone = (cold + IDLE_S) * GPU_CONTAINER_S + (cold + IDLE_S) * FRONT_CONTAINER_S
-    return {"gpu_container_per_hour": round(GPU_CONTAINER_S * 3600, 3),
-            "front_container_per_hour": round(FRONT_CONTAINER_S * 3600, 4),
+    lone = (cold + IDLE_S) * gpu_s + (cold + IDLE_S) * front_s
+    return {"price_factor": factor, "gpu_container_per_hour": round(gpu_s * 3600, 3),
+            "front_container_per_hour": round(front_s * 3600, 4),
             "warm_seconds_median": round(warm, 2), "parallel_seconds_per_answer": round(par, 2),
             "cold_seconds": cold,
-            "per_answer_warm_one_at_a_time": round(warm * GPU_CONTAINER_S, 5),
-            "per_answer_warm_5_at_once": round(par * GPU_CONTAINER_S, 5),
+            "per_answer_warm_one_at_a_time": round(warm * gpu_s, 5),
+            "per_answer_warm_5_at_once": round(par * gpu_s, 5),
             "lone_request_after_sleep": round(lone, 4),
             "answers_per_hour_one_at_a_time": round(3600 / warm),
             "answers_per_hour_5_at_once": round(3600 / par)}
@@ -338,6 +342,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--url", help="the API URL (default: CV_JOB_API_URL)")
     parser.add_argument("--cold-only", action="store_true", help="one request, to time a cold start")
+    parser.add_argument("--label", help="suffix of the output files: --label eu writes test_results_eu.json")
+    parser.add_argument("--price-factor", type=float, default=1.0,
+                        help="Modal's region multiplier for the cost (1.15 for region='eu')")
     args = parser.parse_args()
     load_env()
     url, key = args.url or os.environ.get("CV_JOB_API_URL"), os.environ.get("CV_JOB_API_KEY")
@@ -345,11 +352,12 @@ def main():
         raise SystemExit("Give --url (or CV_JOB_API_URL) and put CV_JOB_API_KEY in .env")
     if args.cold_only:
         return run_cold(url, key)
-    results = run_full(url, key)
+    results = run_full(url, key, args.price_factor)
+    suffix = f"_{args.label}" if args.label else ""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUT_DIR / "test_results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
+    (OUT_DIR / f"test_results{suffix}.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
     text = report(results)
-    (OUT_DIR / "test_report.md").write_text(text)
+    (OUT_DIR / f"test_report{suffix}.md").write_text(text)
     print("\n" + text)
 
 

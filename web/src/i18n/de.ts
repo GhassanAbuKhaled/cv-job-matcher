@@ -21,7 +21,7 @@ export const de: Dict = {
   'hero.checkMine': 'Eigenen Lebenslauf prüfen',
   'hero.fact.model': 'Ein 4B-Modell, mit LoRA feinabgestimmt',
   'hero.fact.error': 'Im Schnitt {n} Punkte daneben',
-  'hero.fact.gpu': 'Läuft auf einer GPU in den USA',
+  'hero.fact.gpu': 'Läuft auf einer GPU in der EU',
   'hero.card.label': 'Eine echte Antwort des Modells',
   'hero.card.job': 'Senior-DevOps-Lebenslauf und eine DevOps-Stelle',
 
@@ -66,15 +66,15 @@ export const de: Dict = {
   'removed.link': 'Profil-Link',
   'removed.birthdate': 'Geburtsdatum',
   'checker.consent':
-    'Ich bin einverstanden, dass dieser Text für den Check gesendet wird. Er geht über einen Server in der EU (Supabase, Frankfurt) an die KI auf Servern in den USA (Modal). Keiner der beiden speichert ihn.',
-  'checker.usNote': 'Die KI läuft auf Servern in den USA.',
+    'Ich bin einverstanden, dass dieser Text für den Check gesendet wird: über Supabase in Frankfurt an die KI bei Modal in der EU, die ihn spätestens nach 7 Tagen löscht.',
+  'checker.regionNote': 'Die KI läuft auf Servern in der EU.',
   'checker.showExample': 'Beispiel-Ergebnis zeigen',
   'checker.check': 'Passung prüfen',
   'checker.tooLong': 'Zu lang',
 
   'loading.title': 'Wird geprüft',
   'loading.savedTitle': 'Die gespeicherte Antwort wird gezeigt',
-  'loading.step.wake': 'Die KI wird geweckt… (~1 Min.)',
+  'loading.step.wake': 'Die KI wird geweckt… (~2 Min.)',
   'loading.step.read': 'Lebenslauf wird gelesen…',
   'loading.step.compare': 'Wird verglichen…',
   'loading.slow': 'Die KI startet vielleicht noch. Das kann bis zu 2 Minuten dauern.',
@@ -167,7 +167,8 @@ export const de: Dict = {
   'about.responsible.title': 'Verantwortungsvoll gebaut',
   'about.responsible.1': 'Ihr Browser entfernt Name und Kontaktdaten, bevor etwas gesendet wird.',
   'about.responsible.2': 'Sie sehen genau, was gesendet wird, und kein Text wird ohne Ihre Zustimmung gesendet.',
-  'about.responsible.3': 'Kein Lebenslauf, keine Anzeige und keine Antwort wird gespeichert. Die Logs enthalten nur Längen und Zeiten.',
+  'about.responsible.3':
+    'Diese Seite und ihr Server speichern keinen Lebenslauf, keine Anzeige und keine Antwort; der KI-Dienst löscht sie spätestens nach 7 Tagen. Die Logs enthalten nur Längen und Zeiten.',
   'about.responsible.4': 'Tageslimits ({perVisitor} pro Besucher, {perDay} insgesamt) begrenzen die Kosten. Der Schlüssel des Modells bleibt auf dem Server.',
   'about.links.title': 'Code und Kontakt',
   'about.links.github': 'Code und Doku auf GitHub',
@@ -175,41 +176,54 @@ export const de: Dict = {
   'about.links.email': 'E-Mail',
 
   'footer.privacy': 'Datenschutz',
+  'footer.impressum': 'Impressum',
+  'legal.toFill': '[noch einzutragen]',
   'footer.license': 'MIT-Lizenz',
   'footer.copyright': '© 2026 Ghassan Abu Khaled',
 
   'privacy.title': 'Datenschutz',
   'privacy.close': 'Schließen',
   'privacy.githubLink': 'Datenschutzerklärung von GitHub',
+  'privacy.emailLink': 'E-Mail schreiben',
   'privacy.who.title': 'Verantwortlich',
-  'privacy.who.body': 'Ghassan Abu Khaled. Kontakt: der E-Mail-Link unten auf dieser Seite.',
+  'privacy.who.body': 'Ghassan Abu Khaled. Kontakt:',
   'privacy.hosting.title': 'Hosting',
   'privacy.hosting.body':
-    'Diese Seite wird von GitHub Pages ausgeliefert (GitHub Inc., USA). Dafür erhält GitHub Ihre IP-Adresse.',
+    'Diese Seite wird von GitHub Pages ausgeliefert (GitHub Inc., USA). Dafür erhält GitHub Ihre IP-Adresse und speichert sie aus Sicherheitsgründen in seinen Logs; wie lange, gibt GitHub nicht an. GitHub ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO, mein Interesse, diese Seite sicher auszuliefern.',
   'privacy.tracking.title': 'Keine Cookies, kein Tracking',
   'privacy.tracking.body':
     'Diese Seite nutzt keine Cookies, keine Analyse und keine Schriften von fremden Servern. Ihr Browser speichert nur Sprache und Design (localStorage).',
   'privacy.short.example.title': 'Das Beispiel und „Live prüfen“',
   'privacy.short.example.body':
-    '„Beispiel ansehen“ weckt die KI über eine Funktion bei Supabase (EU, Frankfurt); dabei wird nichts über Sie gespeichert. „Live prüfen“ sendet den Beispieltext über diese Funktion an die KI bei Modal (USA). Für das Tageslimit wird Ihre IP-Adresse in einen gesalzenen Hash (HMAC-SHA-256) umgewandelt. Die Adresse selbst wird nicht gespeichert, der Hash wird am Ende des Tages (Berliner Zeit) gelöscht. Weder Supabase noch Modal speichert den Text; die Logs enthalten nur Längen und Zeiten.',
+    '„Beispiel ansehen“ weckt die KI über eine Funktion bei Supabase in Frankfurt; dabei wird kein Text gesendet. „Live prüfen“ sendet den Beispieltext (einen erfundenen Lebenslauf) über diese Funktion an die KI bei Modal, die in der EU läuft und die Anfrage bis zu 7 Tage aufbewahrt. Das Anfrage-Log von Supabase speichert Ihre IP-Adresse 1 Tag lang. Für das Tageslimit wird Ihre IP-Adresse außerdem in einen gesalzenen Hash (HMAC-SHA-256) umgewandelt, der mit dem ersten Check nach Ende des Tages (Berliner Zeit) gelöscht wird.',
   'privacy.short.text.title': 'Ihre eigenen Texte',
   'privacy.short.text.body': 'Die Prüfung eigener Lebensläufe ist vorerst ausgeschaltet. Diese Seite sendet nur den Beispieltext.',
+  'privacy.full.who.body': '{name}, {address}. Kontakt:',
   'privacy.full.open.title': 'Beim Öffnen der Seite',
   'privacy.full.open.body':
-    'Wenn diese Seite geöffnet wird, weckt sie die KI über die Funktion bei Supabase (EU, Frankfurt), damit Ihre Prüfung schneller geht. Supabase erhält dafür Ihre IP-Adresse; dabei wird nichts über Sie gespeichert.',
+    'Wenn diese Seite geöffnet wird, weckt sie die KI über eine Funktion bei Supabase in Frankfurt, damit Ihre Prüfung schneller geht; „Beispiel ansehen“ tut dasselbe. Dabei wird kein Text gesendet. Das Anfrage-Log von Supabase speichert Ihre IP-Adresse und technische Daten der Anfrage (Zeit, Browser, der aus der IP-Adresse abgeleitete ungefähre Ort) 1 Tag lang.',
   'privacy.full.what.title': 'Ihr Lebenslauf und die Stellenanzeige',
   'privacy.full.what.body':
-    'Wenn Sie Ihren eigenen Lebenslauf prüfen, sendet die Seite drei Texte: den Lebenslauf wie in der Vorschau, den Stellentitel und die Anzeige. Sie werden nur für diese eine Antwort verwendet.',
+    'Wenn Sie einen Lebenslauf prüfen, sendet die Seite drei Texte: den Lebenslauf wie in der Vorschau, den Stellentitel und die Anzeige. „Live prüfen“ sendet die Texte des Beispiels auf dieselbe Weise. Sie werden nur für diese eine Antwort verwendet, nie zum Trainieren eines Modells. Lassen Sie bitte weg, was Sie nicht senden möchten, vor allem sensible Angaben wie Gesundheit, Religion oder politische Meinungen.',
   'privacy.full.cleaning.title': 'Bereinigung im Browser',
   'privacy.full.cleaning.body':
     'Bevor etwas gesendet wird, entfernt Ihr Browser Name, E-Mail, Telefonnummer, Adresse, Profil-Links und Geburtsdatum aus dem Lebenslauf und zeigt Ihnen das Ergebnis zum Prüfen und Bearbeiten. Die Regeln können etwas übersehen; was Sie senden, entscheiden Sie.',
   'privacy.full.where.title': 'Wohin die Texte gehen',
   'privacy.full.where.body':
-    'Die Texte gehen an eine Funktion bei Supabase (EU, Frankfurt) und von dort an die KI bei Modal (USA). Das ist eine Übermittlung in ein Land außerhalb der EU. Keiner der beiden speichert die Texte; die Logs enthalten nur Längen und Zeiten. Für das Tageslimit wird Ihre IP-Adresse in einen gesalzenen Hash (HMAC-SHA-256) umgewandelt, der am Ende des Tages (Berliner Zeit) gelöscht wird.',
+    'Die Texte gehen an eine Funktion bei Supabase in Frankfurt (dort festgelegt, egal wo Sie sind) und von dort an die KI bei Modal. Modal empfängt sie in Dublin und berechnet die Antwort auf Servern in der EU. Supabase speichert die Texte nicht. Modal bewahrt die Anfrage und die Antwort bis zu 7 Tage auf, um seinen Dienst zu betreiben, und löscht sie dann.',
+  'privacy.full.storage.title': 'Wie lange Daten gespeichert werden',
+  'privacy.full.storage.body':
+    'Die Texte und die Antwort: nicht auf dieser Seite und nicht bei Supabase; bei Modal bis zu 7 Tage.\nIhre IP-Adresse: im Anfrage-Log von Supabase 1 Tag; bei GitHub siehe die Datenschutzerklärung von GitHub.\nDer gesalzene Hash Ihrer IP-Adresse (für das Tageslimit): bis zum Ende des Tages (Berliner Zeit); gelöscht wird er mit dem ersten Check danach.\nDie Zahl der Checks pro Tag, ohne Daten über Sie: 90 Tage.\nDie Logs der Funktion und der KI: nur Längen, Zeiten und Status, keine Texte und keine IP-Adressen.',
+  'privacy.full.processors.title': 'Dienstleister',
+  'privacy.full.processors.body':
+    'Supabase (Supabase Pte. Ltd., Singapur; Server in Frankfurt) und Modal (Modal Labs, Inc., USA; Server in der EU) verarbeiten die Daten in meinem Auftrag, nach den Auftragsverarbeitungsverträgen, die Teil ihrer Nutzungsbedingungen sind (Art. 28 DSGVO). Beide Unternehmen und einige ihrer Unterauftragsverarbeiter sitzen außerhalb der EU und können für Betrieb und Support auf Daten zugreifen; Modal speichert seine Logs in den USA. Dafür enthalten die Verträge die EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). Keines der beiden Unternehmen ist nach dem EU-U.S. Data Privacy Framework zertifiziert.',
   'privacy.full.basis.title': 'Rechtsgrundlage',
   'privacy.full.basis.body':
-    'Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, für die Übermittlung in die USA Art. 49 Abs. 1 lit. a DSGVO), erteilt mit dem Häkchen vor jedem Check. Sie können sie jederzeit widerrufen, indem Sie keinen Check senden; bereits gesendete Texte werden ohnehin nicht aufbewahrt.',
+    'Senden der Texte: Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), erteilt mit dem Häkchen vor jedem Check; nach einer Antwort ist das Kästchen wieder leer. Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft per E-Mail widerrufen; bereits gesendete Texte löscht Modal spätestens nach 7 Tagen. Wecken der KI, Tageslimit und Logs: mein berechtigtes Interesse an einer schnellen, sicheren Seite mit begrenzten Kosten (Art. 6 Abs. 1 lit. f DSGVO). Die Angabe der Texte ist freiwillig; ohne sie gibt es keinen Check.',
+  'privacy.full.decision.title': 'Keine automatisierte Entscheidung',
+  'privacy.full.decision.body':
+    'Die Punktzahl ist eine Schätzung eines KI-Modells und wird nur Ihnen gezeigt. Sie ist keine Entscheidung über Sie und wird an niemanden weitergegeben.',
   'privacy.rights.title': 'Ihre Rechte',
   'privacy.rights.body':
-    'Sie können Auskunft, Berichtigung oder Löschung Ihrer Daten verlangen und sich bei einer Datenschutzbehörde beschweren. Schreiben Sie an die E-Mail-Adresse unten auf dieser Seite.',
+    'Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17) und Einschränkung der Verarbeitung (Art. 18), auf Datenübertragbarkeit (Art. 20) und auf Widerspruch gegen eine Verarbeitung aus berechtigtem Interesse (Art. 21). Sie können eine Einwilligung jederzeit widerrufen (Art. 7 Abs. 3) und sich bei einer Datenschutzbehörde beschweren, zum Beispiel an Ihrem Wohnort (Art. 77). Da diese Seite keine Texte und keine IP-Adressen speichert, kann ich meist keine Daten über Sie finden. Schreiben Sie mir:',
 }

@@ -11,7 +11,8 @@ skills, languages, tip), the same JSON as in step 11. The model is the merged mo
 
 ## How it works
 
-One Modal app, `cv-job-api`, with two parts:
+One Modal app with two parts. Since 2026-12-16 it is `cv-job-api-eu`, in Modal's EU region (doc 16);
+the first app, `cv-job-api`, ran in the US. The numbers in this doc were measured in the US:
 
 | Part | Runs on | What it does |
 |---|---|---|
@@ -36,7 +37,8 @@ On the Mac, all 600 test prompts rebuilt this way are the same as step 11's.
 
 ## Calling the API
 
-`modal deploy` prints the URL: `https://<workspace>--cv-job-api-api.<region>.modal.run`.
+`modal deploy` prints the URL: `https://<workspace>--cv-job-api-eu-api.eu-west.modal.run` (the US app, stopped 2026-12-16:
+`https://<workspace>--cv-job-api-api.us-east.modal.run`).
 (`modal serve` gives a temporary URL with `-dev` in it.) Put it in `.env` as `CV_JOB_API_URL`.
 
 ### `POST /match`
@@ -262,10 +264,12 @@ itself was tested with `modal serve` and through the Edge Function, doc/14_backe
   anywhere in the server log.
 - vLLM's request logging is off. vLLM's usage statistics are off (`VLLM_NO_USAGE_STATS`, `DO_NOT_TRACK`).
 - No `/docs` page. The model Volume is mounted read-only.
-- **Where the data goes:** the texts are processed by Modal, a US company. The web address is in
-  `us-east`, and the GPU can be in any Modal region. CVs are personal data. For real users, check
-  GDPR first: Modal's data processing agreement, and whether to pin the functions to an EU region
-  (Modal's `region=` option, at a higher price; not tested).
+- **Where the data goes:** the texts are processed by Modal, a US company. The first app
+  (`cv-job-api`) entered Modal in `us-east`, and the GPU could be in any Modal region. CVs are
+  personal data, so **doc 16** moved the API to the EU: `region="eu"` and `routing_region="eu-west"`
+  (Dublin), as a new app `cv-job-api-eu`, deployed 2026-12-16 (1.15 × the price; cold start 110 s
+  instead of 82 s). Modal keeps the inputs and outputs of every call for up to 7 days, in any region
+  (doc 16).
 
 ## How to run
 
@@ -274,7 +278,7 @@ itself was tested with `modal serve` and through the Edge Function, doc/14_backe
 .venv/bin/python scripts/test_api.py --url <URL>             # full test: 2-5 minutes, about $0.10
 .venv/bin/python scripts/test_api.py --url <URL> --cold-only # one request: time a cold start again
 .venv/bin/modal deploy scripts/api_modal.py                  # permanent URL (after the OK)
-.venv/bin/modal app stop cv-job-api                          # switch the deployed API off
+.venv/bin/modal app stop cv-job-api-eu                       # switch the deployed API off
 ```
 
 Run the full test while the model sleeps (a fresh `modal serve`, or 5 minutes after the last request),
@@ -286,7 +290,7 @@ the app and stop the GPU container. Once, a request then waited 147 s for the ne
 
 | What | Where |
 |---|---|
-| server | `scripts/api_modal.py` (app `cv-job-api`) |
+| server | `scripts/api_modal.py` (app `cv-job-api-eu`; before 2026-12-16 `cv-job-api` in the US) |
 | test | `scripts/test_api.py` |
 | the model | Volume `cv-job-models`: `/qwen35-4b-cv-merged/` (step 11), mounted read-only |
 | compile cache (faster cold starts) | Volume `cv-job-vllm-cache` |

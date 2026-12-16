@@ -155,12 +155,16 @@ publishable key and the limits apply. The answers expose `Retry-After` and `X-Re
   log or in the Modal log. An example line:
   `{"fn":"cv-match","action":"match","cv_chars":2109,"title_chars":41,"job_chars":2738,"modal":200,"modal_ms":6611,"request_id":"576700d373e2","status":200,"ms":6617}`
   The hosted log is in the Supabase dashboard: Edge Functions → cv-match → Logs.
-- **Secrets**: `MODAL_API_URL` and `MODAL_API_KEY` (= `CV_JOB_API_KEY` of step 13) are Supabase
-  secrets, set with `supabase secrets set --env-file <file>` from a temporary file that was deleted
+- **Secrets**: `MODAL_API_URL` (since 2026-12-16 the EU app `cv-job-api-eu`, doc 16) and
+  `MODAL_API_KEY` (= `CV_JOB_API_KEY` of step 13) are Supabase secrets, set with `supabase secrets set --env-file <file>` from a temporary file that was deleted
   afterwards. Never in git, never on a command line. **New Modal key**: after the steps in doc 13, also
   `supabase secrets set MODAL_API_KEY=...` (from a file, as above).
-- **Where the data goes**: the CV passes through Supabase (bewerber-cockpit's project) and Modal (US).
-  Neither stores it. For real users, check GDPR first (see doc 13).
+- **Where the data goes**: the CV passes through Supabase (bewerber-cockpit's project) and Modal.
+  The function stores no text. But Supabase's API gateway logs every request with the visitor's IP
+  address (1 day on the Free plan, not adjustable), and Modal keeps the inputs and outputs of each
+  call for up to 7 days. Supabase runs a function in the region closest to the caller unless it is
+  pinned: the page pins it to Frankfurt (`forceFunctionRegion=eu-central-1`). All of this, and the
+  move of the Modal API to the EU: doc 16.
 
 ## Tests
 

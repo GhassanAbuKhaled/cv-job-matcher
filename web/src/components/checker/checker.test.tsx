@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { EXAMPLE } from '../../example/example'
 import { en } from '../../i18n/en'
 import { renderApp } from '../../test/utils'
 
@@ -40,6 +41,20 @@ describe('checker, launch mode', () => {
     expect(screen.getByRole('button', { name: en['checker.showExample'] })).toBeEnabled()
     expect(api.ensureWarmup).toHaveBeenCalledTimes(1)
   })
+
+  it('"Run it live" uses up the consent: back on the saved answer, the box is unticked', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: false })
+    await user.click(screen.getByRole('button', { name: en['checker.loadExample'] }))
+    await user.click(screen.getByRole('button', { name: en['checker.showExample'] }))
+    await user.click(await screen.findByRole('checkbox', { name: en['checker.consent'] }, { timeout: 4000 }))
+    api.postMatch.mockResolvedValueOnce({ ok: true, answer: EXAMPLE.savedAnswer })
+    await user.click(screen.getByRole('button', { name: en['result.runLive'] }))
+    await screen.findByTestId('result')
+    await user.click(screen.getByRole('button', { name: en['checker.showExample'] }))
+    expect(await screen.findByRole('checkbox', { name: en['checker.consent'] }, { timeout: 4000 })).not.toBeChecked()
+    expect(screen.getByRole('button', { name: en['result.runLive'] })).toBeDisabled()
+  }, 15_000)
 
   it('the checker has its own "Load the example" button', async () => {
     const user = userEvent.setup()
@@ -97,6 +112,83 @@ describe('checker, own-CV mode', () => {
     expect(screen.queryByTestId('preview')).toBeNull()
     await user.click(screen.getByRole('button', { name: en['checker.review'] }))
     expect(screen.getByRole('checkbox', { name: en['checker.consent'] })).not.toBeChecked()
+  })
+
+  it('consent is used up by an answer: the box is unticked again and a new check needs a new tick', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: true })
+    await fillOwn(user)
+    await user.click(screen.getByRole('button', { name: en['checker.review'] }))
+    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    api.postMatch.mockResolvedValueOnce({ ok: true, answer: EXAMPLE.savedAnswer })
+    await user.click(screen.getByRole('button', { name: en['checker.check'] }))
+    await screen.findByTestId('result')
+    expect(screen.getByRole('checkbox', { name: en['checker.consent'] })).not.toBeChecked()
+    expect(screen.getByRole('button', { name: en['checker.check'] })).toBeDisabled()
+  })
+
+  it('after an error the consent stays, so "Try again" sends the same text', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: true })
+    await fillOwn(user)
+    await user.click(screen.getByRole('button', { name: en['checker.review'] }))
+    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    api.postMatch.mockResolvedValueOnce({ ok: false, status: 502, code: 'bad_answer', message: 'x', retryAfterS: null })
+    await user.click(screen.getByRole('button', { name: en['checker.check'] }))
+    await user.click(await screen.findByRole('button', { name: en['error.tryAgain'] }))
+    expect(api.postMatch).toHaveBeenCalledTimes(2)
+  })
+
+  it('editing the CV, the title, the ad or the preview clears an old result', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: true })
+    const run = async () => {
+      await user.click(screen.getByRole('button', { name: en['checker.review'] }))
+      await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+      api.postMatch.mockResolvedValueOnce({ ok: true, answer: EXAMPLE.savedAnswer })
+      await user.click(screen.getByRole('button', { name: en['checker.check'] }))
+      await screen.findByTestId('result')
+    }
+    await fillOwn(user)
+    await run()
+    fireEvent.change(screen.getByTestId('preview'), { target: { value: 'Java Developer, edited.' } })
+    expect(screen.queryByTestId('result')).toBeNull()
+    for (const label of ['checker.cv.label', 'checker.job.title', 'checker.job.description'] as const) {
+      await run()
+      fireEvent.change(screen.getByLabelText(en[label]), { target: { value: `edited ${label}` } })
+      expect(screen.queryByTestId('result')).toBeNull()
+    }
+  })
+
+  it('an error card goes away when the text is edited', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: true })
+    await fillOwn(user)
+    await user.click(screen.getByRole('button', { name: en['checker.review'] }))
+    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    api.postMatch.mockResolvedValueOnce({ ok: false, status: 413, code: 'too_long', message: 'x', retryAfterS: null })
+    await user.click(screen.getByRole('button', { name: en['checker.check'] }))
+    await screen.findByTestId('error-card')
+    fireEvent.change(screen.getByTestId('preview'), { target: { value: 'Shorter.' } })
+    expect(screen.queryByTestId('error-card')).toBeNull()
+  })
+
+  it('while a check runs, the texts are locked and "Try an example" does not swap them', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: true })
+    await fillOwn(user)
+    await user.click(screen.getByRole('button', { name: en['checker.review'] }))
+    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    await user.click(screen.getByRole('button', { name: en['checker.check'] }))
+    for (const label of ['checker.cv.label', 'checker.job.title', 'checker.job.description'] as const) {
+      expect(screen.getByLabelText(en[label])).toHaveAttribute('readonly')
+    }
+    expect(screen.getByTestId('preview')).toHaveAttribute('readonly')
+    expect(screen.getByRole('button', { name: en['checker.loadExample'] })).toBeDisabled()
+    expect(screen.getByRole('button', { name: en['checker.review'] })).toBeDisabled()
+    await user.click(screen.getAllByRole('button', { name: en['hero.tryExample'] })[0])
+    expect(screen.getByLabelText(en['checker.cv.label'])).toHaveValue(cvText)
+    expect(screen.getByTestId('preview')).toHaveValue('[NAME]\n\nJava Developer, 5 Jahre Erfahrung mit Spring Boot.')
   })
 
   it('over a limit: counter red, review and check disabled', async () => {

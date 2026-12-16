@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The app API: the trained model answers one CV against one job ad, on Modal.
 
-One Modal app (cv-job-api) with two parts:
+One Modal app (cv-job-api-eu) with two parts, both in the EU (doc/16_own_cv_launch.md):
 
 1. api    a small CPU container (FastAPI). Checks the API key and the input, builds the prompt exactly
           as in training and counts its tokens. A wrong key, a bad input or a too long prompt is
@@ -10,7 +10,9 @@ One Modal app (cv-job-api) with two parts:
           /qwen35-4b-cv-merged). Answers several requests at the same time (vLLM batches them).
 
 Both parts sleep after 5 minutes without requests (no cost while asleep) and never run more than
-one container each.
+one container each. Both run in Modal's EU region (region="eu", +15 % on the price), and requests
+enter Modal in Dublin (routing_region="eu-west"), so the texts stay in the EU. A routing region can
+only be set on a function's first deploy: hence the new app name (the US app was cv-job-api).
 
     .venv/bin/modal serve scripts/api_modal.py      # temporary URL while the command runs (tests)
     .venv/bin/modal deploy scripts/api_modal.py     # permanent URL
@@ -23,6 +25,7 @@ one container each.
 The key is in the Modal Secret cv-job-api-key (CV_JOB_API_KEY), never in git. The logs hold only
 lengths, token counts, times and status, never a CV or a job text.
 How to call it, the limits, cost and cold start: doc/13_api.md. Test: scripts/test_api.py.
+Modal keeps the inputs and outputs of each call for up to 7 days (its docs, "Data retention"): doc 16.
 """
 
 import asyncio
@@ -41,6 +44,9 @@ MODEL_DIR = "/models/qwen35-4b-cv-merged"
 MODEL_NAME = "qwen35-4b-cv-merged"
 
 GPU = "L4"
+APP_NAME = "cv-job-api-eu"
+REGION = "eu"                   # containers in the EEA (Modal's broad EU region: 1.15 x the price)
+ROUTING_REGION = "eu-west"      # requests enter Modal in Dublin; payloads up to 2 MiB stay there
 MAX_NEW_TOKENS = 512
 WARN_PROMPT_TOKENS = 4_000      # longer: answer, with a warning (training prompts: up to ~3,000)
 MAX_PROMPT_TOKENS = 7_500       # longer: no answer
@@ -84,7 +90,7 @@ api_image = (
     .add_local_file(SYSTEM_PROMPT_FILE, "/app/system_prompt.txt")
 )
 
-app = modal.App("cv-job-api")
+app = modal.App(APP_NAME)
 
 
 # ---------------------------------------------------------------- helpers (both containers)
@@ -92,6 +98,11 @@ app = modal.App("cv-job-api")
 def log(**fields):
     """One JSON line per event. Only numbers and status: never a CV, job or answer text."""
     print(json.dumps({"t": datetime.now(timezone.utc).isoformat(timespec="seconds"), **fields}), flush=True)
+
+
+def where():
+    """The region and cloud Modal reports inside the container (proof of where it runs; doc 16)."""
+    return {"region": os.environ.get("MODAL_REGION"), "cloud": os.environ.get("MODAL_CLOUD_PROVIDER")}
 
 
 def today_text(now=None):
@@ -142,7 +153,7 @@ def check_answer(text):
 
 # ---------------------------------------------------------------- 2. the model (L4 GPU)
 
-@app.cls(image=vllm_image, gpu=GPU, cpu=2.0, memory=8192,
+@app.cls(image=vllm_image, gpu=GPU, cpu=2.0, memory=8192, region=REGION, routing_region=ROUTING_REGION,
          volumes={"/models": models_vol.read_only(), "/vllm-cache": cache_vol},
          max_containers=1, scaledown_window=IDLE_S, startup_timeout=STARTUP_TIMEOUT_S,
          timeout=REQUEST_TIMEOUT_S + 30)   # Modal's hard stop; the 60 s limit is checked below
@@ -171,7 +182,7 @@ class Model:
         self.load_seconds = round(time.time() - start, 1)
         cache_vol.commit()
         log(event="model_ready", load_seconds=self.load_seconds, vllm=vllm.__version__, gpu=GPU,
-            max_model_len=MAX_MODEL_LEN, max_concurrent=MAX_CONCURRENT)
+            max_model_len=MAX_MODEL_LEN, max_concurrent=MAX_CONCURRENT, **where())
 
     async def _generate(self, prompt, params, request_id):
         final = None
@@ -229,7 +240,8 @@ class Model:
 
 # ---------------------------------------------------------------- 1. the front (CPU)
 
-@app.function(image=api_image, cpu=0.25, memory=1024, volumes={"/models": models_vol.read_only()},
+@app.function(image=api_image, cpu=0.25, memory=1024, region=REGION, routing_region=ROUTING_REGION,
+              volumes={"/models": models_vol.read_only()},
               secrets=[api_secret], max_containers=1, scaledown_window=IDLE_S,
               timeout=STARTUP_TIMEOUT_S + 300)   # a request may wait for the model to load
 @modal.concurrent(max_inputs=100)
@@ -274,6 +286,8 @@ def api():
 
     build("CV", "Job", "Text")   # fails at start if the template changed
     web = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    pings = set()   # warmup calls in flight (kept, so they are not garbage-collected)
+    log(event="front_ready", **where())
 
     def authorized(request):
         scheme, _, token = request.headers.get("authorization", "").partition(" ")
@@ -286,21 +300,29 @@ def api():
                            "max_new_tokens": MAX_NEW_TOKENS, "timeout_seconds": REQUEST_TIMEOUT_S,
                            "max_concurrent": MAX_CONCURRENT, "sleep_after_seconds": IDLE_S}}
 
+    def ping_done(task):
+        pings.discard(task)
+        if task.cancelled():
+            log(event="ping_result", status="cancelled")
+        elif task.exception() is not None:
+            log(event="ping_result", status="error", error_type=type(task.exception()).__name__)
+        else:
+            log(event="ping_result", status="ok", load_seconds=task.result().get("load_seconds"))
+
     @web.post("/warmup")
     async def warmup(request: Request):
         """Wakes the GPU container without waiting for it: answers in under a second (plus the front's own
-        cold start). The model then loads in the background (about 80 s) and stays awake for IDLE_S."""
+        cold start). The model then loads in the background (about 80 s) and stays awake for IDLE_S.
+        With a routing region outside us-east, Modal allows no .spawn(): the ping is a .remote() call that
+        runs on in this container after the answer."""
         start = time.time()
         if not authorized(request):
             log(event="warmup", status=401, total_seconds=round(time.time() - start, 2))
             return JSONResponse({"error": "Missing or wrong API key. Send the header: Authorization: Bearer <key>"},
                                 status_code=401)
-        try:
-            await model.ping.spawn.aio()
-        except Exception as error:
-            log(event="warmup", status=503, error_type=type(error).__name__)
-            return JSONResponse({"error": "The model is not available right now. Please try again later."},
-                                status_code=503)
+        task = asyncio.create_task(model.ping.remote.aio())
+        pings.add(task)
+        task.add_done_callback(ping_done)
         log(event="warmup", status=202, total_seconds=round(time.time() - start, 2))
         return JSONResponse({"status": "warming"}, status_code=202)
 

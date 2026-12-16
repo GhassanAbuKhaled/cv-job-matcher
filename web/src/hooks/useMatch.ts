@@ -48,8 +48,9 @@ export function useMatch() {
     [set],
   )
 
+  /** `onAnswer` runs once when a valid answer arrives (not on an error or cancel). */
   const runLive = useCallback(
-    (input: MatchInput) => {
+    (input: MatchInput, onAnswer?: () => void) => {
       if (stateRef.current.kind === 'loading') return
       const id = ++runId.current
       const startedAt = Date.now()
@@ -63,6 +64,7 @@ export function useMatch() {
         if (out.ok) {
           if (import.meta.env.DEV) console.debug('[cv-match] answer', JSON.stringify(out.answer))
           set({ kind: 'result', answer: out.answer, saved: false })
+          onAnswer?.()
           return
         }
         if (out.code === 'waking_up' && retries < MAX_WAKE_RETRIES) {
