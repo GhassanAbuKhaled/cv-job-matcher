@@ -13,11 +13,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#4338ca" />
     <script>
-      // Set the theme before the first paint (no flash).
+      // Set the theme before the first paint (no flash). Light unless the visitor chose dark.
       try {
-        var t = localStorage.getItem('theme')
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        if (t === 'dark') document.documentElement.classList.add('dark')
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark')
       } catch (e) {}
     </script>
   </head>
