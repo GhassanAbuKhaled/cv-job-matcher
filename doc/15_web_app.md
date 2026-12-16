@@ -2,8 +2,8 @@
 
 | Part | Where | Status |
 |---|---|---|
-| Web page | `web/` (Vite, React, TypeScript, Tailwind, framer-motion) | built and tested locally with a fake backend; **not deployed** |
-| Deploy workflow | `.github/workflows/pages.yml` | written and validated; runs on the first push |
+| Web page | `web/` (Vite, React, TypeScript, Tailwind, framer-motion) | **live** at https://ghassanabukhaled.github.io/cv-job-matcher/ since 2026-12-16 |
+| Deploy workflow | `.github/workflows/pages.yml` | runs on every push to `web/**`; first run 2026-12-16: 134 tests passed, deployed |
 | The example's saved answer | `web/src/example/saved_answer.json` | the deployed API's answer, 2026-12-16 (the one real check, below) |
 | Own CVs (upload, paste) | `web/src/components/checker/OwnInput.tsx`, `web/src/lib/pdf.ts` | built and tested, **switched off** (`VITE_OWN_CV`) until the GDPR check |
 | Privacy notice | the "Privacy" dialog in the footer | short notice live; the full notice for own CVs below is a **draft** |
@@ -171,7 +171,8 @@ kept out of git.
 hand (`workflow_dispatch`). Job **build**: checkout, Node LTS, a check that the two secrets are set
 (it fails with a clear message otherwise), `npm ci`, `npm test`, `npm run build` with the secrets and
 the `VITE_OWN_CV` variable, upload `web/dist`. Job **deploy**: `actions/deploy-pages` to the
-`github-pages` environment.
+`github-pages` environment. Only the deploy job may publish (`pages: write`, `id-token: write`); the
+build job, which runs third-party install scripts in `npm ci`, can only read.
 
 Once per repository:
 
@@ -184,6 +185,11 @@ Once per repository:
 The page lives at `https://ghassanabukhaled.github.io/cv-job-matcher/`. `cv-match` already allows the
 origin `https://ghassanabukhaled.github.io` (doc 14, CORS). Vite builds with `base: './'`, so the
 same build also works under another path.
+
+Checked on the live page after the first deploy (2026-12-16): every file loads under
+`/cv-job-matcher/`, `og.png` too; the console is clean; "Try an example" sent the warmup and got
+**200** `{"status": "warming"}` with `Access-Control-Allow-Origin: https://ghassanabukhaled.github.io`;
+the saved example shows 86; nothing is wider than the screen at 390 px. No live `match` was sent.
 
 ## Privacy
 
