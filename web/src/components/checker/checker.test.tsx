@@ -2,6 +2,8 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EXAMPLE } from '../../example/example'
+import { ar } from '../../i18n/ar'
+import { de } from '../../i18n/de'
 import { en } from '../../i18n/en'
 import { renderApp } from '../../test/utils'
 
@@ -16,6 +18,9 @@ beforeEach(() => {
   api.ensureWarmup.mockClear()
   api.postMatch.mockClear()
 })
+
+/** The own-CV box: "I am checking my own CV." and the consent. */
+const OWN_CONSENT = `${en['checker.consentOwn']} ${en['checker.consent']}`
 
 const cvText = 'Max Mustermann\nmax@example.com\n\nJava Developer, 5 Jahre Erfahrung mit Spring Boot.'
 
@@ -80,7 +85,7 @@ describe('checker, own-CV mode', () => {
     fireEvent.change(preview, { target: { value: 'Java Developer, edited.' } })
     const check = screen.getByRole('button', { name: en['checker.check'] })
     expect(check).toBeDisabled()
-    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    await user.click(screen.getByRole('checkbox', { name: OWN_CONSENT }))
     expect(check).toBeEnabled()
     await user.click(check)
     expect(api.postMatch).toHaveBeenCalledWith(
@@ -94,7 +99,7 @@ describe('checker, own-CV mode', () => {
     renderApp({ ownCv: true })
     await fillOwn(user)
     await user.click(screen.getByRole('button', { name: en['checker.review'] }))
-    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    await user.click(screen.getByRole('checkbox', { name: OWN_CONSENT }))
     api.postMatch.mockResolvedValueOnce({ ok: false, status: 429, code: 'limit_ip', message: 'x', retryAfterS: 3600 })
     await user.click(screen.getByRole('button', { name: en['checker.check'] }))
     const card = await screen.findByTestId('error-card')
@@ -107,11 +112,11 @@ describe('checker, own-CV mode', () => {
     renderApp({ ownCv: true })
     await fillOwn(user)
     await user.click(screen.getByRole('button', { name: en['checker.review'] }))
-    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    await user.click(screen.getByRole('checkbox', { name: OWN_CONSENT }))
     fireEvent.change(screen.getByLabelText(en['checker.cv.label']), { target: { value: cvText + ' more' } })
     expect(screen.queryByTestId('preview')).toBeNull()
     await user.click(screen.getByRole('button', { name: en['checker.review'] }))
-    expect(screen.getByRole('checkbox', { name: en['checker.consent'] })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: OWN_CONSENT })).not.toBeChecked()
   })
 
   it('consent is used up by an answer: the box is unticked again and a new check needs a new tick', async () => {
@@ -119,11 +124,11 @@ describe('checker, own-CV mode', () => {
     renderApp({ ownCv: true })
     await fillOwn(user)
     await user.click(screen.getByRole('button', { name: en['checker.review'] }))
-    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    await user.click(screen.getByRole('checkbox', { name: OWN_CONSENT }))
     api.postMatch.mockResolvedValueOnce({ ok: true, answer: EXAMPLE.savedAnswer })
     await user.click(screen.getByRole('button', { name: en['checker.check'] }))
     await screen.findByTestId('result')
-    expect(screen.getByRole('checkbox', { name: en['checker.consent'] })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: OWN_CONSENT })).not.toBeChecked()
     expect(screen.getByRole('button', { name: en['checker.check'] })).toBeDisabled()
   })
 
@@ -132,7 +137,7 @@ describe('checker, own-CV mode', () => {
     renderApp({ ownCv: true })
     await fillOwn(user)
     await user.click(screen.getByRole('button', { name: en['checker.review'] }))
-    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    await user.click(screen.getByRole('checkbox', { name: OWN_CONSENT }))
     api.postMatch.mockResolvedValueOnce({ ok: false, status: 502, code: 'bad_answer', message: 'x', retryAfterS: null })
     await user.click(screen.getByRole('button', { name: en['checker.check'] }))
     await user.click(await screen.findByRole('button', { name: en['error.tryAgain'] }))
@@ -144,7 +149,7 @@ describe('checker, own-CV mode', () => {
     renderApp({ ownCv: true })
     const run = async () => {
       await user.click(screen.getByRole('button', { name: en['checker.review'] }))
-      await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+      await user.click(screen.getByRole('checkbox', { name: OWN_CONSENT }))
       api.postMatch.mockResolvedValueOnce({ ok: true, answer: EXAMPLE.savedAnswer })
       await user.click(screen.getByRole('button', { name: en['checker.check'] }))
       await screen.findByTestId('result')
@@ -165,7 +170,7 @@ describe('checker, own-CV mode', () => {
     renderApp({ ownCv: true })
     await fillOwn(user)
     await user.click(screen.getByRole('button', { name: en['checker.review'] }))
-    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    await user.click(screen.getByRole('checkbox', { name: OWN_CONSENT }))
     api.postMatch.mockResolvedValueOnce({ ok: false, status: 413, code: 'too_long', message: 'x', retryAfterS: null })
     await user.click(screen.getByRole('button', { name: en['checker.check'] }))
     await screen.findByTestId('error-card')
@@ -178,7 +183,7 @@ describe('checker, own-CV mode', () => {
     renderApp({ ownCv: true })
     await fillOwn(user)
     await user.click(screen.getByRole('button', { name: en['checker.review'] }))
-    await user.click(screen.getByRole('checkbox', { name: en['checker.consent'] }))
+    await user.click(screen.getByRole('checkbox', { name: OWN_CONSENT }))
     await user.click(screen.getByRole('button', { name: en['checker.check'] }))
     for (const label of ['checker.cv.label', 'checker.job.title', 'checker.job.description'] as const) {
       expect(screen.getByLabelText(en[label])).toHaveAttribute('readonly')
@@ -198,4 +203,32 @@ describe('checker, own-CV mode', () => {
     expect(screen.getByTestId('count-cv')).toHaveAttribute('data-over', 'true')
     expect(screen.getByRole('button', { name: en['checker.review'] })).toBeDisabled()
   })
+})
+
+describe('consent box: only your own CV', () => {
+  const DICT = { en, de, ar } as const
+  const OWN = {
+    en: 'I am checking my own CV.',
+    de: 'Ich prüfe meinen eigenen Lebenslauf.',
+    ar: 'أفحص سيرتي الذاتية الخاصة بي.',
+  } as const
+
+  it.each(['en', 'de', 'ar'] as const)('own CV (%s): the box says it is the visitor\'s own CV, then the consent', async (lang) => {
+    const user = userEvent.setup()
+    const d = DICT[lang]
+    renderApp({ ownCv: true, lang })
+    fireEvent.change(await screen.findByLabelText(d['checker.cv.label']), { target: { value: cvText } })
+    fireEvent.change(screen.getByLabelText(d['checker.job.title']), { target: { value: 'Java Entwickler (m/w/d)' } })
+    fireEvent.change(screen.getByLabelText(d['checker.job.description']), { target: { value: 'Wir suchen Java und Spring.' } })
+    await user.click(screen.getByRole('button', { name: d['checker.review'] }))
+    expect(screen.getByRole('checkbox')).toHaveAccessibleName(`${OWN[lang]} ${d['checker.consent']}`)
+  })
+
+  it('"Run it live" sends the made-up example, so its box does not say "my own CV"', async () => {
+    const user = userEvent.setup()
+    renderApp({ ownCv: false })
+    await user.click(screen.getByRole('button', { name: en['checker.loadExample'] }))
+    await user.click(screen.getByRole('button', { name: en['checker.showExample'] }))
+    expect(await screen.findByRole('checkbox', {}, { timeout: 4000 })).toHaveAccessibleName(en['checker.consent'])
+  }, 10_000)
 })

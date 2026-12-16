@@ -145,7 +145,7 @@ cd web
 npm install
 VITE_MOCK=on npm run dev           # fake backend, no keys: http://localhost:5173/?mock=cold
 VITE_OWN_CV=on VITE_MOCK=on npm run dev   # the same with own CVs switched on
-npm test                           # Vitest: 151 tests
+npm test                           # Vitest: 156 tests
 npm run typecheck && npm run lint
 npm run build                      # web/dist
 ```
@@ -212,8 +212,9 @@ workflow.
 
 ## Tests
 
-`npm test` (Vitest with jsdom and Testing Library), 151 tests in 19 files (doc 16 added 17: consent,
-edits and locks during a check, the region pin, the Arabic button, the email link, the Impressum):
+`npm test` (Vitest with jsdom and Testing Library), 156 tests in 19 files (doc 16 added 22: consent,
+"only your own CV", edits and locks during a check, the region pin, the Arabic button, the email link,
+the Impressum):
 
 - **cleaning**: names, emails, phones, streets, postal codes, links, dates of birth, and what must stay
   (date ranges, `24/7`, `TU Darmstadt, 64289 Darmstadt`, years); the example cleans to the step-6 text

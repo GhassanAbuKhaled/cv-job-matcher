@@ -88,6 +88,19 @@ describe('shell', () => {
     ]) expect(full).toHaveTextContent(s)
   })
 
+  it('the full notice says the page is for applicants, not for choosing applicants (en, de, ar)', () => {
+    const FOR = {
+      en: 'This page is for applicants who check their own CV, not for choosing between applicants.',
+      de: 'Diese Seite ist für Bewerberinnen und Bewerber, die ihren eigenen Lebenslauf prüfen, nicht für die Auswahl von Bewerberinnen und Bewerbern.',
+      ar: 'هذه الصفحة للمتقدّمين إلى الوظائف الذين يفحصون سيرهم الذاتية، وليست لاختيار المتقدّمين أو المفاضلة بينهم.',
+    } as const
+    for (const lang of ['en', 'de', 'ar'] as const) {
+      const { unmount } = renderWithProviders(<PrivacyDialog open onClose={() => {}} full />, { lang })
+      expect(screen.getByRole('dialog')).toHaveTextContent(FOR[lang])
+      unmount()
+    }
+  })
+
   it('no notice says that nothing is stored: Modal keeps requests for up to 7 days', () => {
     for (const lang of ['en', 'de', 'ar'] as const) {
       for (const full of [false, true]) {

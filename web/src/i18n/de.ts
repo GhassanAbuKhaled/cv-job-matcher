@@ -67,6 +67,7 @@ export const de: Dict = {
   'removed.birthdate': 'Geburtsdatum',
   'checker.consent':
     'Ich bin einverstanden, dass dieser Text für den Check gesendet wird: über Supabase in Frankfurt an die KI bei Modal in der EU, die ihn spätestens nach 7 Tagen löscht.',
+  'checker.consentOwn': 'Ich prüfe meinen eigenen Lebenslauf.',
   'checker.regionNote': 'Die KI läuft auf Servern in der EU.',
   'checker.showExample': 'Beispiel-Ergebnis zeigen',
   'checker.check': 'Passung prüfen',
@@ -204,7 +205,7 @@ export const de: Dict = {
     'Wenn diese Seite geöffnet wird, weckt sie die KI über eine Funktion bei Supabase in Frankfurt, damit Ihre Prüfung schneller geht; „Beispiel ansehen“ tut dasselbe. Dabei wird kein Text gesendet. Das Anfrage-Log von Supabase speichert Ihre IP-Adresse und technische Daten der Anfrage (Zeit, Browser, der aus der IP-Adresse abgeleitete ungefähre Ort) 1 Tag lang.',
   'privacy.full.what.title': 'Ihr Lebenslauf und die Stellenanzeige',
   'privacy.full.what.body':
-    'Wenn Sie einen Lebenslauf prüfen, sendet die Seite drei Texte: den Lebenslauf wie in der Vorschau, den Stellentitel und die Anzeige. „Live prüfen“ sendet die Texte des Beispiels auf dieselbe Weise. Sie werden nur für diese eine Antwort verwendet, nie zum Trainieren eines Modells. Lassen Sie bitte weg, was Sie nicht senden möchten, vor allem sensible Angaben wie Gesundheit, Religion oder politische Meinungen.',
+    'Diese Seite ist für Bewerberinnen und Bewerber, die ihren eigenen Lebenslauf prüfen, nicht für die Auswahl von Bewerberinnen und Bewerbern. Wenn Sie einen Lebenslauf prüfen, sendet die Seite drei Texte: den Lebenslauf wie in der Vorschau, den Stellentitel und die Anzeige. „Live prüfen“ sendet die Texte des Beispiels auf dieselbe Weise. Sie werden nur für diese eine Antwort verwendet, nie zum Trainieren eines Modells. Lassen Sie bitte weg, was Sie nicht senden möchten, vor allem sensible Angaben wie Gesundheit, Religion oder politische Meinungen.',
   'privacy.full.cleaning.title': 'Bereinigung im Browser',
   'privacy.full.cleaning.body':
     'Bevor etwas gesendet wird, entfernt Ihr Browser Name, E-Mail, Telefonnummer, Adresse, Profil-Links und Geburtsdatum aus dem Lebenslauf und zeigt Ihnen das Ergebnis zum Prüfen und Bearbeiten. Die Regeln können etwas übersehen; was Sie senden, entscheiden Sie.',

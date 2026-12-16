@@ -52,7 +52,8 @@ export function CharCounter({ n, max, testId }: { n: number; max: number; testId
   )
 }
 
-export function ConsentBox({ checked, onChange }: { checked: boolean; onChange: (b: boolean) => void }) {
+/** `own`: the visitor's own CV (not the made-up example of "Run it live"), so the box also says so. */
+export function ConsentBox({ checked, onChange, own = false }: { checked: boolean; onChange: (b: boolean) => void; own?: boolean }) {
   const { t } = useI18n()
   return (
     <div className="space-y-2">
@@ -63,7 +64,7 @@ export function ConsentBox({ checked, onChange }: { checked: boolean; onChange: 
           onChange={(e) => onChange(e.target.checked)}
           className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
         />
-        <span>{t('checker.consent')}</span>
+        <span>{own ? `${t('checker.consentOwn')} ${t('checker.consent')}` : t('checker.consent')}</span>
       </label>
       <p className="flex items-center gap-1.5 text-xs text-muted">
         <Globe className="size-3.5" aria-hidden />

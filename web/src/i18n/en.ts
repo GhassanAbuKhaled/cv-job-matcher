@@ -66,6 +66,7 @@ export const en = {
   'removed.birthdate': 'Date of birth',
   'checker.consent':
     'I agree that this text is sent for the check: through Supabase in Frankfurt to the AI at Modal in the EU, which deletes it after 7 days at the latest.',
+  'checker.consentOwn': 'I am checking my own CV.',
   'checker.regionNote': 'The AI runs on servers in the EU.',
   'checker.showExample': 'Show the example result',
   'checker.check': 'Check the fit',
@@ -201,7 +202,7 @@ export const en = {
     'When this page opens, it wakes the AI through a function at Supabase in Frankfurt, so that your check is faster; “Try an example” does the same. No text is sent. Supabase’s request log keeps your IP address and technical data of the request (time, browser, the approximate place derived from the IP address) for 1 day.',
   'privacy.full.what.title': 'Your CV and the job ad',
   'privacy.full.what.body':
-    'When you check a CV, the page sends three texts: the CV as shown in the preview, the job title and the job ad. “Run it live” sends the example’s texts in the same way. They are used only to compute this one answer, never to train a model. Please leave out what you do not want to send, above all sensitive details such as health, religion or political views.',
+    'This page is for applicants who check their own CV, not for choosing between applicants. When you check a CV, the page sends three texts: the CV as shown in the preview, the job title and the job ad. “Run it live” sends the example’s texts in the same way. They are used only to compute this one answer, never to train a model. Please leave out what you do not want to send, above all sensitive details such as health, religion or political views.',
   'privacy.full.cleaning.title': 'Cleaning in your browser',
   'privacy.full.cleaning.body':
     'Before anything is sent, your browser removes the name, email, phone number, address, profile links and date of birth from the CV, and shows you the result to check and edit. The rules can miss something; what you send is your decision.',

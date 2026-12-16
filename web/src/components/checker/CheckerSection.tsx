@@ -120,7 +120,7 @@ function PreviewPanel({ checker }: { checker: Checker }) {
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         {ownCv && !checker.isExample ? (
           <div className="max-w-2xl flex-1">
-            <ConsentBox checked={checker.consent} onChange={checker.setConsent} />
+            <ConsentBox own checked={checker.consent} onChange={checker.setConsent} />
           </div>
         ) : (
           <span />

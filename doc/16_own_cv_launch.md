@@ -7,7 +7,7 @@
 | Full privacy notice (EN, DE, AR) | `web/src/i18n/*.ts` (`privacy.*`) | written with the facts below; **name and address to fill in** |
 | Impressum (DE, EN) | `web/src/content/impressum.ts`, `web/src/components/ImpressumDialog.tsx` | built; hidden until you fill in name, address and email |
 | Record of processing (Art. 30), DPIA (Art. 35) | `private/` (German; git-ignored, not in the public repository) | **drafts**; to fill in, check and decide |
-| Fixes before launch | `web/src/hooks/useChecker.ts`, `PrivacyDialog.tsx`, `Header.tsx`, `OwnInput.tsx` | done, with tests (151 tests pass) |
+| Fixes before launch | `web/src/hooks/useChecker.ts`, `PrivacyDialog.tsx`, `Header.tsx`, `OwnInput.tsx` | done, with tests (156 tests pass) |
 | Own CVs switched on | local only (`VITE_OWN_CV=on VITE_MOCK=on`) | tested with screenshots, no live call; **not deployed** |
 
 Live since 2026-12-16 (with your OK): the Modal app `cv-job-api-eu`, the Supabase secret
@@ -250,7 +250,7 @@ doc and the page say the same. **Bold brackets** are what you must fill in (in
 - **Hosting**: This page is served by GitHub Pages (GitHub Inc., USA). To deliver it, GitHub receives your IP address and keeps it in its logs for security purposes; GitHub does not say for how long. GitHub is certified under the EU-U.S. Data Privacy Framework. Legal basis: Art. 6(1)(f) GDPR, my interest in delivering this page safely. *GitHub’s privacy statement* (link)
 - **No cookies, no tracking**: This page uses no cookies, no analytics and no fonts from other servers. Your browser keeps only your language and theme (localStorage).
 - **When the page opens**: When this page opens, it wakes the AI through a function at Supabase in Frankfurt, so that your check is faster; “Try an example” does the same. No text is sent. Supabase’s request log keeps your IP address and technical data of the request (time, browser, the approximate place derived from the IP address) for 1 day.
-- **Your CV and the job ad**: When you check a CV, the page sends three texts: the CV as shown in the preview, the job title and the job ad. “Run it live” sends the example’s texts in the same way. They are used only to compute this one answer, never to train a model. Please leave out what you do not want to send, above all sensitive details such as health, religion or political views.
+- **Your CV and the job ad**: This page is for applicants who check their own CV, not for choosing between applicants. When you check a CV, the page sends three texts: the CV as shown in the preview, the job title and the job ad. “Run it live” sends the example’s texts in the same way. They are used only to compute this one answer, never to train a model. Please leave out what you do not want to send, above all sensitive details such as health, religion or political views.
 - **Cleaning in your browser**: Before anything is sent, your browser removes the name, email, phone number, address, profile links and date of birth from the CV, and shows you the result to check and edit. The rules can miss something; what you send is your decision.
 - **Where the texts go**: The texts go to a function at Supabase in Frankfurt (pinned there, wherever you are) and from there to the AI at Modal. Modal receives them in Dublin and computes the answer on servers in the EU. Supabase does not store the texts. Modal keeps the request and the answer for up to 7 days to run its service, then deletes them.
 - **How long data is kept**:
@@ -270,7 +270,7 @@ doc and the page say the same. **Bold brackets** are what you must fill in (in
 - **Hosting**: Diese Seite wird von GitHub Pages ausgeliefert (GitHub Inc., USA). Dafür erhält GitHub Ihre IP-Adresse und speichert sie aus Sicherheitsgründen in seinen Logs; wie lange, gibt GitHub nicht an. GitHub ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO, mein Interesse, diese Seite sicher auszuliefern. *Datenschutzerklärung von GitHub* (link)
 - **Keine Cookies, kein Tracking**: Diese Seite nutzt keine Cookies, keine Analyse und keine Schriften von fremden Servern. Ihr Browser speichert nur Sprache und Design (localStorage).
 - **Beim Öffnen der Seite**: Wenn diese Seite geöffnet wird, weckt sie die KI über eine Funktion bei Supabase in Frankfurt, damit Ihre Prüfung schneller geht; „Beispiel ansehen“ tut dasselbe. Dabei wird kein Text gesendet. Das Anfrage-Log von Supabase speichert Ihre IP-Adresse und technische Daten der Anfrage (Zeit, Browser, der aus der IP-Adresse abgeleitete ungefähre Ort) 1 Tag lang.
-- **Ihr Lebenslauf und die Stellenanzeige**: Wenn Sie einen Lebenslauf prüfen, sendet die Seite drei Texte: den Lebenslauf wie in der Vorschau, den Stellentitel und die Anzeige. „Live prüfen“ sendet die Texte des Beispiels auf dieselbe Weise. Sie werden nur für diese eine Antwort verwendet, nie zum Trainieren eines Modells. Lassen Sie bitte weg, was Sie nicht senden möchten, vor allem sensible Angaben wie Gesundheit, Religion oder politische Meinungen.
+- **Ihr Lebenslauf und die Stellenanzeige**: Diese Seite ist für Bewerberinnen und Bewerber, die ihren eigenen Lebenslauf prüfen, nicht für die Auswahl von Bewerberinnen und Bewerbern. Wenn Sie einen Lebenslauf prüfen, sendet die Seite drei Texte: den Lebenslauf wie in der Vorschau, den Stellentitel und die Anzeige. „Live prüfen“ sendet die Texte des Beispiels auf dieselbe Weise. Sie werden nur für diese eine Antwort verwendet, nie zum Trainieren eines Modells. Lassen Sie bitte weg, was Sie nicht senden möchten, vor allem sensible Angaben wie Gesundheit, Religion oder politische Meinungen.
 - **Bereinigung im Browser**: Bevor etwas gesendet wird, entfernt Ihr Browser Name, E-Mail, Telefonnummer, Adresse, Profil-Links und Geburtsdatum aus dem Lebenslauf und zeigt Ihnen das Ergebnis zum Prüfen und Bearbeiten. Die Regeln können etwas übersehen; was Sie senden, entscheiden Sie.
 - **Wohin die Texte gehen**: Die Texte gehen an eine Funktion bei Supabase in Frankfurt (dort festgelegt, egal wo Sie sind) und von dort an die KI bei Modal. Modal empfängt sie in Dublin und berechnet die Antwort auf Servern in der EU. Supabase speichert die Texte nicht. Modal bewahrt die Anfrage und die Antwort bis zu 7 Tage auf, um seinen Dienst zu betreiben, und löscht sie dann.
 - **Wie lange Daten gespeichert werden**:
@@ -290,7 +290,7 @@ doc and the page say the same. **Bold brackets** are what you must fill in (in
 - **الاستضافة**: تُقدَّم هذه الصفحة عبر GitHub Pages (شركة GitHub، الولايات المتحدة). ولتقديمها يتلقى GitHub عنوان IP الخاص بك ويحفظه في سجلاته لأغراض أمنية، ولا يذكر GitHub مدة الحفظ. وGitHub معتمدة ضمن إطار خصوصية البيانات بين الاتحاد الأوروبي والولايات المتحدة (EU-U.S. Data Privacy Framework). الأساس القانوني: المادة 6(1)(و) من اللائحة العامة لحماية البيانات، أي مصلحتي في تقديم هذه الصفحة بأمان. *بيان الخصوصية لدى GitHub* (link)
 - **لا ملفات تعريف ارتباط، ولا تتبّع**: لا تستخدم هذه الصفحة ملفات تعريف الارتباط ولا أدوات تحليل ولا خطوطًا من خوادم أخرى. يحفظ متصفحك اللغة والمظهر فقط (localStorage).
 - **عند فتح الصفحة**: عند فتح هذه الصفحة، توقظ الذكاء الاصطناعي عبر دالة لدى Supabase في فرانكفورت ليكون فحصك أسرع، ويفعل زر «جرّب مثالًا» الشيء نفسه. ولا يُرسَل أي نص. ويحفظ سجل الطلبات لدى Supabase عنوان IP الخاص بك وبيانات تقنية عن الطلب (الوقت والمتصفح والمكان التقريبي المستنتج من عنوان IP) يومًا واحدًا.
-- **سيرتك الذاتية وإعلان الوظيفة**: عند فحص سيرة ذاتية، ترسل الصفحة ثلاثة نصوص: السيرة كما تظهر في المعاينة، والمسمى الوظيفي، وإعلان الوظيفة. ويرسل زر «شغّله مباشرةً» نصوص المثال بالطريقة نفسها. ولا تُستخدم إلا لحساب هذه الإجابة الواحدة، ولا تُستخدم أبدًا لتدريب نموذج. يُرجى حذف ما لا تريد إرساله، ولا سيما البيانات الحساسة مثل الصحة أو الدين أو الآراء السياسية.
+- **سيرتك الذاتية وإعلان الوظيفة**: هذه الصفحة للمتقدّمين إلى الوظائف الذين يفحصون سيرهم الذاتية، وليست لاختيار المتقدّمين أو المفاضلة بينهم. عند فحص سيرة ذاتية، ترسل الصفحة ثلاثة نصوص: السيرة كما تظهر في المعاينة، والمسمى الوظيفي، وإعلان الوظيفة. ويرسل زر «شغّله مباشرةً» نصوص المثال بالطريقة نفسها. ولا تُستخدم إلا لحساب هذه الإجابة الواحدة، ولا تُستخدم أبدًا لتدريب نموذج. يُرجى حذف ما لا تريد إرساله، ولا سيما البيانات الحساسة مثل الصحة أو الدين أو الآراء السياسية.
 - **التنظيف في متصفحك**: قبل إرسال أي شيء، يحذف متصفحك من السيرة الذاتية الاسم والبريد الإلكتروني ورقم الهاتف والعنوان وروابط الملفات الشخصية وتاريخ الميلاد، ويعرض لك النتيجة لمراجعتها وتعديلها. قد تفوت القواعدَ أشياء؛ وما ترسله قرارك.
 - **إلى أين تذهب النصوص**: تذهب النصوص إلى دالة لدى Supabase في فرانكفورت (مثبّتة هناك أينما كنت) ومنها إلى الذكاء الاصطناعي لدى Modal. تتلقاها Modal في دبلن وتحسب الإجابة على خوادم في الاتحاد الأوروبي. لا تخزّن Supabase النصوص. وتحتفظ Modal بالطلب والإجابة مدة تصل إلى 7 أيام لتشغيل خدمتها، ثم تحذفهما.
 - **مدة حفظ البيانات**:
@@ -337,7 +337,8 @@ push must come after the Modal EU deploy and the new `MODAL_API_URL` (steps 1–
 - **حقوقك**: لك الحق في الاطلاع (المادة 15 من اللائحة العامة لحماية البيانات)، والتصحيح (المادة 16)، والحذف (المادة 17)، وتقييد المعالجة (المادة 18)، ونقل البيانات (المادة 20)، والاعتراض على المعالجة القائمة على المصلحة المشروعة (المادة 21). ويمكنك سحب أي موافقة في أي وقت (المادة 7(3))، وتقديم شكوى إلى هيئة لحماية البيانات، مثل الهيئة في مكان إقامتك (المادة 77). ولأن هذه الصفحة لا تحفظ نصوصًا ولا عناوين IP، فلا أستطيع في الغالب العثور على بيانات عنك. راسلني: ✉ *أرسل بريدًا إلكترونيًا* (link)
 
 Other texts that changed with the facts: the consent box ("…through Supabase in Frankfurt to the AI
-at Modal in the EU, which deletes it after 7 days at the latest"), the note under it ("The AI runs
+at Modal in the EU, which deletes it after 7 days at the latest"; for an own CV it starts with "I am
+checking my own CV."), the note under it ("The AI runs
 on servers in the EU"), the hero fact ("Runs on a GPU in the EU") and "Responsible by design" ("This
 page and its server keep no CV, job ad or answer; the AI service deletes them after 7 days at the
 latest").
@@ -370,6 +371,7 @@ and in the page.
 | The Arabic button shows "عربي" correctly | Chrome showed it right already (checked in the browser, EN and AR pages); the letters were stored in the right order. A "reversed" look most likely came from a terminal or text dump, which do not lay out right-to-left text. Each language button now has its own `dir` (`rtl` for Arabic), so it reads right to left in every browser | `shell.test.tsx` (code points ع ر ب ي, `dir="rtl"`) |
 | (new) The function ran near the visitor, not always in Frankfurt | `?forceFunctionRegion=eu-central-1` on every call | `api.test.ts`; on the hosted project a preflight answered `x-sb-edge-region: eu-central-1` (and `us-east-1` when asked for that) |
 | (new) "Review what will be sent" during a check | It rebuilt the preview while the check ran; now disabled | `checker.test.tsx` |
+| (DPIA, M1) Only your own CV | The own-CV consent box starts with "I am checking my own CV." ("Ich prüfe meinen eigenen Lebenslauf." / "أفحص سيرتي الذاتية الخاصة بي."); the box of "Run it live" (the made-up example) does not. The full notice starts "Your CV and the job ad" with "This page is for applicants who check their own CV, not for choosing between applicants." Not live yet (needs a push) | `checker.test.tsx` (en, de, ar; the example box), `shell.test.tsx` (en, de, ar) |
 
 ## 7. Own CVs switched on (local test)
 
@@ -394,7 +396,7 @@ browser's resource list showed **no request that left localhost**. Checked in Ch
 
 Screenshots (local, not in git): `data/screens/16_own_cv/` (01 input … 13 language buttons).
 
-`npm test`: 151 tests in 19 files pass; `npm run typecheck` passes; `npm run lint`: no errors (the
+`npm test`: 156 tests in 19 files pass; `npm run typecheck` passes; `npm run lint`: no errors (the
 same 7 warnings as before, none in the changed files); `npm run build` passes with own CVs off and
 stops with own CVs on and an empty Impressum.
 
