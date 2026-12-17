@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""New-style test (doc/12_new_style_test.md), part 2: 30 CVs written freely by claude-sonnet-5-5.
+"""New-style test (doc/12_new_style_test.md), part 2: 30 CVs written freely by an AI model.
 
 Not from the cards of step 5. The model gets only a short persona (target job, level, years,
 where the person studied and worked, languages, CV language, length, format, messy notes) and

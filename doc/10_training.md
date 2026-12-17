@@ -224,7 +224,7 @@ This checks that everything works and measures the speed, before a long run.
 2. Click **Run All** at the top. Keep the browser tab open.
 3. Wait until the last cell prints `The try run worked.` The install takes 5–10 minutes.
 4. Look at the progress lines: one says `a full run would take ...`. Note that time.
-5. If a cell shows a red error instead: copy the error and send it to Claude.
+5. If a cell shows a red error instead: copy the error and send it to an AI assistant.
 6. Set `TRY_RUN = False` again. Click **Stop session** (the square button at the top) to save
    GPU time.
 
@@ -392,7 +392,7 @@ the answer will not match the training.
   P100: 6.0). The first cell stops on a P100.
 - **Versions are pinned** (transformers 5.2.0, trl 0.22.2), but `unsloth` itself is the newest. A
   new Unsloth release could need other versions. The version cell then stops, or a later cell fails.
-  Send that error to Claude.
+  Send that error to an AI assistant.
 
 ## Known limits
 

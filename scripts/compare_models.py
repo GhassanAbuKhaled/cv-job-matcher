@@ -8,7 +8,7 @@ Reads   data/clean/jobs_clean.jsonl
 Writes  data/extracted/compare/<model>.jsonl       answers per model (reused when run again)
         data/extracted/compare/compare_models.md   agreement per field and every disagreement
 
-    .venv/bin/python scripts/compare_models.py              # 50 ads: claude-haiku-5-5 vs claude-sonnet-5-5
+    .venv/bin/python scripts/compare_models.py              # compare two configured AI models on 50 ads
     .venv/bin/python scripts/compare_models.py --ads 20 --seed 7
 """
 

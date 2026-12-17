@@ -1,10 +1,10 @@
-# Step 3: Extract data with Claude
+# Step 3: Extract data with an AI model
 
 Script: `scripts/extract_jobs.py`
 Input: `data/clean/jobs_clean.jsonl` (read only, never changed)
-Model: `claude-haiku-5-5` (Anthropic Claude API, official Python SDK)
+Model: an AI model, called through its API
 
-The script sends every clean ad to Claude and gets back a fixed set of facts as JSON: is it an IT
+The script sends every clean ad to an AI model and gets back a fixed set of facts as JSON: is it an IT
 job, seniority, years of experience, skills, German and English level, degree, remote work.
 
 ## Setup
@@ -17,12 +17,8 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-The API key goes into `.env` in the project folder (create a key in the Claude Console under
-API keys):
-
-```
-ANTHROPIC_API_KEY=sk-ant-...
-```
+The API key goes into `.env` in the project folder. Use the variable name expected by
+`scripts/extract_jobs.py`; create the key in your AI provider account.
 
 `.env` and `.venv/` are in `.gitignore`. The key is never written into code or output files.
 `.env.example` shows the format without a key.
@@ -168,7 +164,7 @@ site only (an office address alone is not enough); `unknown` = not mentioned.
 
 | Setting | Value | Why |
 |---|---|---|
-| Model | `claude-haiku-5-5` | fast and cheap for high-volume extraction |
+| Model | AI model configured in the script | fast and cheap for high-volume extraction |
 | Effort | `medium` | how much the model thinks before it answers; the default of this model, set explicitly |
 | `max_tokens` | 16,000 | thinking counts toward it, so it must not be small |
 | Parallel requests | 4 (`--workers`) | about 4× faster than one at a time |
@@ -176,7 +172,7 @@ site only (an office address alone is not enough); `unknown` = not mentioned.
 
 ## Cost
 
-Prices of `claude-haiku-5-5` (prompts up to 100,000 tokens, checked 2026-12-15): $0.10 per
+The configured AI model's recorded prices (prompts up to 100,000 tokens, checked 2026-12-15): $0.10 per
 million input tokens, $0.01 cache read, $0.125 cache write, $0.50 output. Thinking is billed as
 output. The script counts the tokens of every request and prints the cost of the run and an
 estimate for all ads, from the measured average per ad.
@@ -186,16 +182,16 @@ estimate for all ads, from the measured average per ad.
 Script: `scripts/compare_models.py`
 
 ```bash
-.venv/bin/python scripts/compare_models.py       # 50 random ads, claude-haiku-5-5 vs claude-sonnet-5-5
+.venv/bin/python scripts/compare_models.py       # compare two configured AI models on 50 random ads
 ```
 
-It runs the same 50 random ads (seed 42, so always the same ads) through both models, with the
+It runs the same 50 random ads (seed 42, so always the same ads) through both AI models, with the
 same prompt and checks as `extract_jobs.py`, and writes `data/extracted/compare/compare_models.md`:
 how often the models give the same answer for each field, and every ad where they differ.
 Answers are cached in `data/extracted/compare/<model>.jsonl`, so a second run costs nothing.
 
-For `claude-sonnet-5-5` the request uses the server-side refusal fallback: if Sonnet declines an
-ad, another model answers in the same call. Such an answer is not from Sonnet 5.5, so that ad is
+For the higher-capability model the request uses the server-side refusal fallback: if it declines an
+ad, another model answers in the same call. Such an answer is not from the selected model, so that ad is
 left out of the comparison and listed separately.
 
 ## Results (run of 2026-12-15)
@@ -229,13 +225,13 @@ Skills and methods after merging the names: see `doc/04_merge_skills.md`.
 
 ### Model comparison (before the full run)
 
-50 random ads, `claude-haiku-5-5` vs `claude-sonnet-5-5`, with the prompt of that time (before
+50 random ads, the lower-cost model vs the higher-capability model, with the prompt of that time (before
 the `methods` field and the last skill rules). Same answer: `is_it_job` and all language fields
 100%, `min_years_experience`, `german_text` and `degree_required` 98%, `remote` 96%, `seniority`
 92%. Skill lists: 77% (must) and 91% (nice) of the skills shared on average; most differences were
 names ("VS Code" / "Visual Studio Code") and how many general items were listed. Neither model was
-clearly more accurate in the checked disagreements, and Sonnet costs about 10× more, so the full run
-uses Haiku.
+clearly more accurate in the checked disagreements, and the higher-capability model costs about 10×
+more, so the full run uses the lower-cost model.
 
 ### Cost
 
@@ -244,8 +240,8 @@ uses Haiku.
 | test, 10 ads | 10 | $0.01 |
 | full run, stopped to change the skill rule | 218 | $0.14 |
 | full run | 918 | $0.63 |
-| model comparison, Haiku | 50 | $0.03 |
-| model comparison, Sonnet | 50 | $0.31 |
+| model comparison, lower-cost model | 50 | $0.03 |
+| model comparison, higher-capability model | 50 | $0.31 |
 | **total** | | **$1.11** |
 
 Full run: 1.63M input tokens, 3.74M cache-read tokens (the system prompt), 0.85M output tokens

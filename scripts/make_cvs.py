@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the CV texts from the CV profile cards with Claude.
+"""Write the CV texts from the CV profile cards with an AI model.
 
 Reads   data/cvs/cv_profiles.jsonl   the 1,200 cards (read only, never changed); 200 of them are "messy"
 Writes  data/cvs/cvs.jsonl           one line per CV: facts from the card + the CV text (Markdown) + check results
@@ -16,8 +16,8 @@ Writes  data/cvs/cvs.jsonl           one line per CV: facts from the card + the 
     .venv/bin/python scripts/make_cvs.py --redo-problems     # write again every CV that fails a check
     .venv/bin/python scripts/make_cvs.py --report            # only check the saved CVs and write the report
 
-Needs the Anthropic SDK (.venv/bin/pip install -r requirements.txt)
-and the API key in .env:  ANTHROPIC_API_KEY=sk-ant-...
+Needs the model provider SDK (.venv/bin/pip install -r requirements.txt)
+and the API key variable expected by this script in .env.
 """
 
 import argparse
@@ -1002,7 +1002,7 @@ def write_one(client, card, skill_vocab):
         note = ("Your CV breaks these rules:\n" + "\n".join(f"- {p}" for p in problems)
                 + "\nWrite the whole CV again with these points fixed and everything else kept.")
         # Append, never rebuild: a thinking block is only valid after exactly the messages that came
-        # before it when it was made (Haiku 5.5 checks this and answers 400 otherwise).
+        # before it when it was made (the API rejects it with a 400 otherwise).
         messages = messages + [{"role": "assistant", "content": response.content}, {"role": "user", "content": note}]
     if best is None:
         raise BadAnswer(error, dict(usage))

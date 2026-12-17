@@ -1,8 +1,8 @@
-# Step 6: Write the CV texts with Claude
+# Step 6: Write the CV texts with an AI model
 
 Script: `scripts/make_cvs.py`
 Input: `data/cvs/cv_profiles.jsonl` (the 1,200 cards from step 5, 200 of them messy; read only, never changed)
-Model: `claude-haiku-5-5` (Anthropic Claude API, official Python SDK)
+Model: an AI model, called through its API
 
 The script turns every profile card into the text of a CV. The model writes the text; the
 script decides what goes into it and checks every CV against its card.
@@ -196,8 +196,8 @@ The length is only a **warning** (short: 100–400 words, long: 180–900).
 
 **Fixes:** if an answer has problems, the model gets its own CV back with the list of problems
 and writes it again, up to 3 answers. The answer with the fewest problems is kept. The
-conversation only grows (plan, answer 1, problems, answer 2, problems): Haiku 5.5 binds its
-thinking to the messages before it and answers 400 if an earlier answer is left out. If no answer
+conversation only grows (plan, answer 1, problems, answer 2, problems): the configured model API
+requires the prior messages and answers 400 if an earlier answer is left out. If no answer
 is usable (not JSON, cut off, declined), the CV is not saved and is tried again on the next run.
 A CV that is saved with problems is listed in the report; `--redo-problems` writes them again.
 
@@ -235,7 +235,7 @@ messy CVs (20 / 20) and found as missing dates in normal CVs (20 / 20).
 
 | Setting | Value | Why |
 |---|---|---|
-| Model | `claude-haiku-5-5` | the model of steps 3 and 4; cheap for 1,200 texts |
+| Model | AI model configured in the script | the model of steps 3 and 4; cheap for 1,200 texts |
 | Effort | `medium` | as in step 3 |
 | `max_tokens` | 16,000 | thinking counts toward it |
 | Output | JSON with one field `cv_text` (structured outputs) | no "Here is the CV:" before the text |
@@ -245,7 +245,7 @@ messy CVs (20 / 20) and found as missing dates in normal CVs (20 / 20).
 
 ## Cost
 
-Prices of `claude-haiku-5-5` (checked 2026-12-15): $0.10 per million input tokens, $0.01 cache
+The configured AI model's recorded prices (checked 2026-12-15): $0.10 per million input tokens, $0.01 cache
 read, $0.125 cache write, $0.50 output (thinking is billed as output). The report shows the cost
 of the run and an estimate for all CVs, from the measured average per CV.
 
@@ -266,8 +266,8 @@ The prompt was tried in three rounds of the first 10 cards (cv_0001 – cv_0010:
 | 3 | 10 / 10 | none | (the current prompt) |
 
 - **Stopped once after 101 CVs** with a 400 error. A CV needed a third answer, and the script
-  sent answer 2 without answer 1; Haiku 5.5 does not accept a thinking block whose earlier
-  messages are missing. Fixed (the conversation now only grows) and tested with a forced third
+  sent answer 2 without answer 1; the model API rejected a thinking block whose earlier
+  messages were missing. Fixed (the conversation now only grows) and tested with a forced third
   answer; the run then went on from CV 102. A 400 error stops the whole run on purpose, so the
   bug cost only the 4 requests that were running.
 - **Two checks were wrong** and flagged 3 correct CVs: a summary sentence "Deutsch (C1), Englisch

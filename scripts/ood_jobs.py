@@ -6,7 +6,7 @@ model and checks are the same as for the 839 ads of the training data.
 
     python3 scripts/ood_jobs.py download [--limit N]          # step 1: only ads whose refnr is not in data/raw/jobs_raw.jsonl
     python3 scripts/ood_jobs.py clean                          # step 2, then drop ads that copy an old ad
-    .venv/bin/python scripts/ood_jobs.py extract [--limit N]   # step 3 with claude-haiku-5-5 (paid, about $0.05)
+    .venv/bin/python scripts/ood_jobs.py extract [--limit N]   # step 3 with an AI model (paid, about $0.05)
     python3 scripts/ood_jobs.py merge                          # step 4: skill names (config/skill_aliases.txt)
 
 Output: data/ood/raw/, data/ood/clean/, data/ood/extracted/jobs_final.jsonl

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract facts from the clean job ads with Claude (seniority, skills, German level, ...).
+"""Extract facts from the clean job ads with an AI model (seniority, skills, German level, ...).
 
 Reads   data/clean/jobs_clean.jsonl
 Writes  data/extracted/jobs_extracted.jsonl   IT ads: all clean fields + the extracted fields
@@ -9,8 +9,8 @@ Writes  data/extracted/jobs_extracted.jsonl   IT ads: all clean fields + the ext
     .venv/bin/python scripts/extract_jobs.py --limit 10   # test run: the next 10 ads
     .venv/bin/python scripts/extract_jobs.py              # all ads that are not done yet
 
-Needs the Anthropic SDK (.venv/bin/pip install -r requirements.txt)
-and the API key in .env:  ANTHROPIC_API_KEY=sk-ant-...
+Needs the model provider SDK (.venv/bin/pip install -r requirements.txt)
+and the API key variable expected by this script in .env.
 """
 
 import argparse
@@ -39,7 +39,7 @@ MAX_TOKENS = 16000         # thinking counts toward this limit
 WORKERS = 4                # requests at the same time
 STOP_AFTER_FAILURES = 10   # failed ads in a row before the script stops
 # Models with a server-side refusal fallback: if the model declines, the API answers with another
-# model in the same call (Haiku 5.5 has none). Only used by compare_models.py.
+# model in the same call. Only used by compare_models.py.
 SERVER_FALLBACK = {"claude-sonnet-5-5"}
 
 # USD per million tokens (prompts up to 100K tokens; cache write = 5-minute cache)

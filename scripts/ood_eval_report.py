@@ -62,7 +62,7 @@ def build():
            "Built by `scripts/ood_eval_report.py`. Rules: `doc/12_new_style_test.md`. The manually authored labels "
            "are the reference. Shares are of all pairs; an answer without a "
            "usable score or fit counts as a miss. **step 11** = the 600 old-style test pairs (`data/eval/`), "
-           "**new** = 30 new CVs written freely by claude-sonnet-5-5 × 61 new job ads.", ""]
+           "**new** = 30 new CVs written freely by an AI model × 61 new job ads.", ""]
     for note in run_info.get("notes", []):
         out += [f"**Note:** {note}", ""]
 

@@ -107,7 +107,7 @@ counts half, on both sides. Names are compared ignoring capitals, with a few spe
 All 269 skill names on the cards also appear in the job ads, so the names mostly match already.
 
 Everyday tools (Git, GitHub, GitLab, Jira, Confluence, Docker, CI/CD, Linux, Postman, VS Code,
-Copilot, Claude Code, Cursor) and the methods (Agile, Scrum, Kanban) count in the share. But
+Copilot, AI coding assistants, Cursor) and the methods (Agile, Scrum, Kanban) count in the share. But
 they are not enough on their own: good and medium pairs need at least 2 matching skills that are
 not on this list.
 
