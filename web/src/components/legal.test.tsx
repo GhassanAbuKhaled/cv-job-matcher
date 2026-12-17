@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { impressumMissing, ownCvBuildError, type Impressum } from '../content/impressum'
+import { impressumMissing, type Impressum } from '../content/impressum'
+import { ar } from '../i18n/ar'
 import { de } from '../i18n/de'
 import { en } from '../i18n/en'
 import { renderWithProviders } from '../test/utils'
@@ -16,12 +17,6 @@ describe('Impressum', () => {
     expect(impressumMissing(empty)).toEqual(['name', 'street', 'city', 'email'])
     expect(impressumMissing({ ...filled, street: '  ' })).toEqual(['street'])
     expect(impressumMissing(filled)).toEqual([])
-  })
-
-  it('a build with own CVs on stops until the Impressum is filled in', () => {
-    expect(ownCvBuildError(true, empty)).toMatch(/impressum\.ts.*name, street, city, email/)
-    expect(ownCvBuildError(true, filled)).toBeNull()
-    expect(ownCvBuildError(false, empty)).toBeNull() // launch mode needs no address
   })
 
   it('no Impressum link while a field is empty', () => {
@@ -55,14 +50,17 @@ describe('Impressum', () => {
   })
 })
 
+// Own CVs are on without an Impressum or postal address (decision 2026-12-17, doc 16):
+// the full notice names the controller and gives the page's email link as the contact.
 describe('full privacy notice: the controller', () => {
-  it('names the controller with the address of the Impressum', () => {
-    renderWithProviders(<PrivacyDialog open onClose={() => {}} full impressum={filled} />)
-    expect(screen.getByRole('dialog')).toHaveTextContent('Erika Mustermann, Musterstraße 1, 80331 München')
-  })
-
-  it('marks the address while it is missing', () => {
-    renderWithProviders(<PrivacyDialog open onClose={() => {}} full impressum={empty} />)
-    expect(screen.getByRole('dialog')).toHaveTextContent(en['legal.toFill'])
+  it.each([
+    ['en', en, 'Ghassan Abu Khaled. Contact: Send an email'],
+    ['de', de, 'Ghassan Abu Khaled. Kontakt: E-Mail schreiben'],
+    ['ar', ar, 'غسان أبو خالد. للتواصل: أرسل بريدًا إلكترونيًا'],
+  ] as const)('%s: the name and the email link, no address placeholder', (lang, dict, line) => {
+    renderWithProviders(<PrivacyDialog open onClose={() => {}} full />, { lang })
+    const who = screen.getByRole('heading', { name: dict['privacy.who.title'] }).closest('section')!
+    expect(who.querySelector('p')?.textContent).toBe(line)
+    expect(within(who).getByRole('link', { name: dict['privacy.emailLink'] })).toHaveAttribute('href', '#contact')
   })
 })

@@ -178,7 +178,6 @@ export const de: Dict = {
 
   'footer.privacy': 'Datenschutz',
   'footer.impressum': 'Impressum',
-  'legal.toFill': '[noch einzutragen]',
   'footer.license': 'MIT-Lizenz',
   'footer.copyright': '© 2026 Ghassan Abu Khaled',
 
@@ -199,7 +198,6 @@ export const de: Dict = {
     '„Beispiel ansehen“ weckt die KI über eine Funktion bei Supabase in Frankfurt; dabei wird kein Text gesendet. „Live prüfen“ sendet den Beispieltext (einen erfundenen Lebenslauf) über diese Funktion an die KI bei Modal, die in der EU läuft und die Anfrage bis zu 7 Tage aufbewahrt. Das Anfrage-Log von Supabase speichert Ihre IP-Adresse 1 Tag lang. Für das Tageslimit wird Ihre IP-Adresse außerdem in einen gesalzenen Hash (HMAC-SHA-256) umgewandelt, der mit dem ersten Check nach Ende des Tages (Berliner Zeit) gelöscht wird.',
   'privacy.short.text.title': 'Ihre eigenen Texte',
   'privacy.short.text.body': 'Die Prüfung eigener Lebensläufe ist vorerst ausgeschaltet. Diese Seite sendet nur den Beispieltext.',
-  'privacy.full.who.body': '{name}, {address}. Kontakt:',
   'privacy.full.open.title': 'Beim Öffnen der Seite',
   'privacy.full.open.body':
     'Wenn diese Seite geöffnet wird, weckt sie die KI über eine Funktion bei Supabase in Frankfurt, damit Ihre Prüfung schneller geht; „Beispiel ansehen“ tut dasselbe. Dabei wird kein Text gesendet. Das Anfrage-Log von Supabase speichert Ihre IP-Adresse und technische Daten der Anfrage (Zeit, Browser, der aus der IP-Adresse abgeleitete ungefähre Ort) 1 Tag lang.',

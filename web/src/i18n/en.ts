@@ -175,7 +175,6 @@ export const en = {
 
   'footer.privacy': 'Privacy',
   'footer.impressum': 'Legal notice',
-  'legal.toFill': '[to fill in]',
   'footer.license': 'MIT license',
   'footer.copyright': '© 2026 Ghassan Abu Khaled',
 
@@ -196,7 +195,6 @@ export const en = {
     '“Try an example” wakes the AI through a function at Supabase in Frankfurt; no text is sent. “Run it live” sends the example text (a made-up CV) through that function to the AI at Modal, which runs in the EU and keeps the request for up to 7 days. Supabase’s request log keeps your IP address for 1 day. For the daily limit, your IP address is also turned into a salted hash (HMAC-SHA-256), which is deleted with the first check after the day ends (Berlin time).',
   'privacy.short.text.title': 'Your own texts',
   'privacy.short.text.body': 'Checking your own CV is switched off for now. This page sends only the example text.',
-  'privacy.full.who.body': '{name}, {address}. Contact:',
   'privacy.full.open.title': 'When the page opens',
   'privacy.full.open.body':
     'When this page opens, it wakes the AI through a function at Supabase in Frankfurt, so that your check is faster; “Try an example” does the same. No text is sent. Supabase’s request log keeps your IP address and technical data of the request (time, browser, the approximate place derived from the IP address) for 1 day.',

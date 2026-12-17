@@ -205,10 +205,9 @@ now has its own email link, because the open dialog covers the footer.
 
 ## Switching own CVs on
 
-See the checklist in **doc/16_own_cv_launch.md**: the Modal EU deploy, the new `MODAL_API_URL`, the
-Impressum (`web/src/content/impressum.ts`; an own-CV build stops while it is empty), then the
-repository variable `VITE_OWN_CV` = `on`. To switch off again, delete the variable and run the
-workflow.
+See the checklist in **doc/16_own_cv_launch.md**: the Modal EU deploy, the new `MODAL_API_URL`, then
+the repository variable `VITE_OWN_CV` = `on` (switched on 2026-12-17, without an Impressum: the
+build no longer requires it). To switch off again, delete the variable and run the workflow.
 
 ## Tests
 

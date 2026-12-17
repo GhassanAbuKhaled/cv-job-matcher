@@ -1,4 +1,3 @@
-import { IMPRESSUM, type Impressum } from '../content/impressum'
 import type { Dict } from '../i18n/en'
 import { useI18n } from '../i18n/I18nProvider'
 import { EmailLink } from './EmailLink'
@@ -22,7 +21,7 @@ const SHORT: Part[] = [
 ]
 // Own CVs (VITE_OWN_CV=on): the full notice (doc 16).
 const FULL: Part[] = [
-  { title: 'privacy.who.title', body: 'privacy.full.who.body', email: true },
+  { title: 'privacy.who.title', body: 'privacy.who.body', email: true },
   ...HOSTING,
   { title: 'privacy.full.open.title', body: 'privacy.full.open.body' },
   { title: 'privacy.full.what.title', body: 'privacy.full.what.body' },
@@ -35,28 +34,17 @@ const FULL: Part[] = [
 ]
 const RIGHTS: Part = { title: 'privacy.rights.title', body: 'privacy.rights.body', email: true }
 
-export function PrivacyDialog({
-  open,
-  onClose,
-  full,
-  impressum = IMPRESSUM,
-}: {
-  open: boolean
-  onClose: () => void
-  full: boolean
-  impressum?: Impressum
-}) {
+// Both notices name the controller with the page's email link as the contact; no postal
+// address (own CVs went on without an Impressum, decision 2026-12-17, doc 16).
+export function PrivacyDialog({ open, onClose, full }: { open: boolean; onClose: () => void; full: boolean }) {
   const { t } = useI18n()
-  const toFill = t('legal.toFill')
-  const address = [impressum.street, impressum.city].map((s) => s.trim()).filter(Boolean).join(', ')
-  const vars = { name: impressum.name.trim() || toFill, address: address || toFill }
 
   const parts = [...(full ? FULL : SHORT), RIGHTS]
   return (
     <Modal open={open} onClose={onClose} title={t('privacy.title')} closeLabel={t('privacy.close')}>
       <div className="space-y-5 px-6 py-6">
         {parts.map((p) => {
-          const body = t(p.body, vars)
+          const body = t(p.body)
           const extras = (
             <>
               {p.link && (

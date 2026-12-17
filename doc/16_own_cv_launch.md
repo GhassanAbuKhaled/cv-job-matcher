@@ -4,11 +4,11 @@
 |---|---|---|
 | Modal API in the EU | `scripts/api_modal.py` (app `cv-job-api-eu`) | **deployed 2026-12-16**; the live function uses it since then |
 | Function pinned to Frankfurt | `web/src/lib/api.ts` (`forceFunctionRegion=eu-central-1`) | done, tested; checked on the hosted project with a preflight; goes live with the web push |
-| Full privacy notice (EN, DE, AR) | `web/src/i18n/*.ts` (`privacy.*`) | written with the facts below; **name and address to fill in** |
-| Impressum (DE, EN) | `web/src/content/impressum.ts`, `web/src/components/ImpressumDialog.tsx` | built; hidden until you fill in name, address and email |
-| Record of processing (Art. 30), DPIA (Art. 35) | `private/` (German; git-ignored, not in the public repository) | **drafts**; to fill in, check and decide |
+| Full privacy notice (EN, DE, AR) | `web/src/i18n/*.ts` (`privacy.*`) | written with the facts below; names Ghassan Abu Khaled with the email link as the contact, no postal address (your decision, 2026-12-17) |
+| Impressum (DE, EN) | `web/src/content/impressum.ts`, `web/src/components/ImpressumDialog.tsx` | built, not used: own CVs went on without it (your decision, 2026-12-17); the link stays hidden while it is empty |
+| Record of processing (Art. 30), DPIA (Art. 35) | `private/` (German; git-ignored, not in the public repository) | **drafts**; you switched own CVs on (2026-12-17); the points in brackets are still to fill in |
 | Fixes before launch | `web/src/hooks/useChecker.ts`, `PrivacyDialog.tsx`, `Header.tsx`, `OwnInput.tsx` | done, with tests (156 tests pass) |
-| Own CVs switched on | local only (`VITE_OWN_CV=on VITE_MOCK=on`) | tested with screenshots, no live call; **not deployed** |
+| Own CVs switched on | repository variable `VITE_OWN_CV` = `on` | **switched on and pushed 2026-12-17** (tested locally first with screenshots, no live call) |
 
 Live since 2026-12-16 (with your OK): the Modal app `cv-job-api-eu`, the Supabase secret
 `MODAL_API_URL` pointing to it, and the web changes in launch mode (own CVs still off) with the new
@@ -46,7 +46,11 @@ keeps requests up to 7 days), and so was the third (Supabase's request log keeps
 - [x] **Your decisions (2026-12-16)**: Modal's 7 days are accepted for now (the notice says so in
       the short and the full version, the consent box and "Responsible by design"); the "leave out
       sensitive data" note is enough for Art. 9; email is enough as the way to contact you; the
-      Impressum gets a c/o address (placeholders stay until you have it).
+      Impressum gets a c/o address (placeholders stay until you have it; changed on 2026-12-17, below).
+- [x] **Your decision (2026-12-17)**: own CVs on **without an Impressum**. The build check that
+      required it is removed. Both privacy notices name Ghassan Abu Khaled, with the page's email
+      link as the contact (the same address as the footer's link), and give no postal address. The
+      Impressum code stays; its link is hidden while `impressum.ts` is empty.
 - [x] Record of processing drafted: `private/record_of_processing.md` (git-ignored).
 - [x] Step 1: `modal deploy scripts/api_modal.py` (app `cv-job-api-eu`). Tested: all checks of
       `scripts/test_api.py` OK, the same score and fit for 5 of 5 pairs (`data/api/test_report_eu_deployed.md`).
@@ -63,22 +67,23 @@ Legal points (your call; I am not a lawyer):
 - [ ] **Data protection impact assessment (Art. 35 GDPR)**: new, found while drafting the record.
       The German authorities' list of processing that always needs one (DSK "Muss-Liste", no. 11)
       names AI that evaluates personal aspects of a person. A fit score for a CV may fall under it,
-      even though the visitor asks for it and only they see it. Decide before own CVs go live: a short
-      DPIA is drafted in `private/dpia.md` (from the record); check it and decide.
+      even though the visitor asks for it and only they see it. A short DPIA is drafted in
+      `private/dpia.md` (from the record). You switched own CVs on (2026-12-17); still open there:
+      M2 (two-factor login on every account) and your check of the draft.
 - [ ] **Record of processing**: fill in and check the points in brackets
-      (`private/record_of_processing.md`): name, c/o address, your email provider, two-factor login
+      (`private/record_of_processing.md`): your email provider, two-factor login
       on every account, Modal plan, a short note on the transfers outside the EU.
-- [ ] **c/o address**: the Impressum needs an address where legal mail reaches you
-      ("ladungsfähige Anschrift"); pick a service that accepts and forwards such mail. It is also
-      the controller's address in the full notice and the record.
+- [x] **Impressum**: skipped (your decision, 2026-12-17). § 5 DDG asks for one from "business-like"
+      digital services, usually those offered for payment; whether this free page is one is your
+      call. To add it later, fill in `web/src/content/impressum.ts` with an address where legal mail
+      reaches you (a c/o service works); the footer then shows the link.
 - [ ] **Supervisory authority** (optional): the notice says "for example the one where you live";
       you may name your own state's authority instead.
 
 Fill in:
 
-- [ ] `web/src/content/impressum.ts`: `name`, `street`, `city`, `email`. They become public (page
-      and git). Until then the footer has no Impressum link, the full notice shows "[to fill in]",
-      and `npm run build` with `VITE_OWN_CV=on` stops with an error.
+- [ ] Optional: `web/src/content/impressum.ts`: `name`, `street`, `city`, `email`. They become
+      public (page and git). Until then the footer has no Impressum link.
 - [ ] Optional: keep copies of the two DPAs (see "Data processing agreements").
 
 Going live, in this order (each step needs your OK):
@@ -92,10 +97,10 @@ Going live, in this order (each step needs your OK):
 5. [x] Commit and push the web changes (2026-12-16). The page is rebuilt in launch mode (own CVs
        still off) with the new short notice, the Frankfurt pin and the EU cold-start times. The
        record of processing and the DPIA stay in `private/` (git-ignored).
-6. [ ] Set the repository variable `VITE_OWN_CV` to `on` and run the workflow (Actions → Deploy the
-       web page → Run workflow). The build stops if the Impressum is not filled in.
-7. [ ] Check the live page: upload, paste, preview, consent, the full notice, the Impressum. One
-       real check of your own (uses 1 of your 5 checks).
+6. [x] Set the repository variable `VITE_OWN_CV` to `on` and push (2026-12-17). Without a push, run
+       the workflow (Actions → Deploy the web page → Run workflow).
+7. [ ] Check the live page: upload, paste, preview, consent, the full notice. One real check of
+       your own (uses 1 of your 5 checks).
 
 To switch own CVs off again: delete the variable and run the workflow.
 
@@ -239,14 +244,14 @@ day".
 
 Shown in the "Privacy" dialog (footer), in the page's language. With `VITE_OWN_CV=on` the **full
 notice**; otherwise the short one. The texts below are generated from `web/src/i18n/*.ts`, so this
-doc and the page say the same. **Bold brackets** are what you must fill in (in
-`web/src/content/impressum.ts`; the page shows "[to fill in]" until then).
+doc and the page say the same. Both name the controller the same way, with the email link and no
+postal address (your decision, 2026-12-17).
 
 ### Full notice (own CVs)
 
 **English**
 
-- **Who is responsible**: **[name: to fill in]**, **[address: to fill in]**. Contact: ✉ *Send an email* (link)
+- **Who is responsible**: Ghassan Abu Khaled. Contact: ✉ *Send an email* (link)
 - **Hosting**: This page is served by GitHub Pages (GitHub Inc., USA). To deliver it, GitHub receives your IP address and keeps it in its logs for security purposes; GitHub does not say for how long. GitHub is certified under the EU-U.S. Data Privacy Framework. Legal basis: Art. 6(1)(f) GDPR, my interest in delivering this page safely. *GitHub’s privacy statement* (link)
 - **No cookies, no tracking**: This page uses no cookies, no analytics and no fonts from other servers. Your browser keeps only your language and theme (localStorage).
 - **When the page opens**: When this page opens, it wakes the AI through a function at Supabase in Frankfurt, so that your check is faster; “Try an example” does the same. No text is sent. Supabase’s request log keeps your IP address and technical data of the request (time, browser, the approximate place derived from the IP address) for 1 day.
@@ -266,7 +271,7 @@ doc and the page say the same. **Bold brackets** are what you must fill in (in
 
 **Deutsch**
 
-- **Verantwortlich**: **[name: to fill in]**, **[address: to fill in]**. Kontakt: ✉ *E-Mail schreiben* (link)
+- **Verantwortlich**: Ghassan Abu Khaled. Kontakt: ✉ *E-Mail schreiben* (link)
 - **Hosting**: Diese Seite wird von GitHub Pages ausgeliefert (GitHub Inc., USA). Dafür erhält GitHub Ihre IP-Adresse und speichert sie aus Sicherheitsgründen in seinen Logs; wie lange, gibt GitHub nicht an. GitHub ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO, mein Interesse, diese Seite sicher auszuliefern. *Datenschutzerklärung von GitHub* (link)
 - **Keine Cookies, kein Tracking**: Diese Seite nutzt keine Cookies, keine Analyse und keine Schriften von fremden Servern. Ihr Browser speichert nur Sprache und Design (localStorage).
 - **Beim Öffnen der Seite**: Wenn diese Seite geöffnet wird, weckt sie die KI über eine Funktion bei Supabase in Frankfurt, damit Ihre Prüfung schneller geht; „Beispiel ansehen“ tut dasselbe. Dabei wird kein Text gesendet. Das Anfrage-Log von Supabase speichert Ihre IP-Adresse und technische Daten der Anfrage (Zeit, Browser, der aus der IP-Adresse abgeleitete ungefähre Ort) 1 Tag lang.
@@ -286,7 +291,7 @@ doc and the page say the same. **Bold brackets** are what you must fill in (in
 
 **العربية**
 
-- **المسؤول**: **[name: to fill in]**، **[address: to fill in]**. للتواصل: ✉ *أرسل بريدًا إلكترونيًا* (link)
+- **المسؤول**: غسان أبو خالد. للتواصل: ✉ *أرسل بريدًا إلكترونيًا* (link)
 - **الاستضافة**: تُقدَّم هذه الصفحة عبر GitHub Pages (شركة GitHub، الولايات المتحدة). ولتقديمها يتلقى GitHub عنوان IP الخاص بك ويحفظه في سجلاته لأغراض أمنية، ولا يذكر GitHub مدة الحفظ. وGitHub معتمدة ضمن إطار خصوصية البيانات بين الاتحاد الأوروبي والولايات المتحدة (EU-U.S. Data Privacy Framework). الأساس القانوني: المادة 6(1)(و) من اللائحة العامة لحماية البيانات، أي مصلحتي في تقديم هذه الصفحة بأمان. *بيان الخصوصية لدى GitHub* (link)
 - **لا ملفات تعريف ارتباط، ولا تتبّع**: لا تستخدم هذه الصفحة ملفات تعريف الارتباط ولا أدوات تحليل ولا خطوطًا من خوادم أخرى. يحفظ متصفحك اللغة والمظهر فقط (localStorage).
 - **عند فتح الصفحة**: عند فتح هذه الصفحة، توقظ الذكاء الاصطناعي عبر دالة لدى Supabase في فرانكفورت ليكون فحصك أسرع، ويفعل زر «جرّب مثالًا» الشيء نفسه. ولا يُرسَل أي نص. ويحفظ سجل الطلبات لدى Supabase عنوان IP الخاص بك وبيانات تقنية عن الطلب (الوقت والمتصفح والمكان التقريبي المستنتج من عنوان IP) يومًا واحدًا.
@@ -345,14 +350,12 @@ latest").
 
 ## 5. Impressum
 
-`web/src/content/impressum.ts` holds four fields: `name`, `street`, `city` (postal code and city),
-`email`. While any is empty:
+Not used: own CVs went on without it (your decision, 2026-12-17). The build check that stopped an
+own-CV build while it was empty (`ownCvBuildError` in `vite.config.ts`) is removed, and the full
+notice no longer takes the controller's address from it.
 
-- the footer shows no Impressum link (the dialog is not even rendered);
-- the full privacy notice shows "[to fill in]" for the controller;
-- `npm run build` with `VITE_OWN_CV=on` stops: "VITE_OWN_CV=on, but web/src/content/impressum.ts is
-  not filled in: name, street, city, email" (`vite.config.ts`, `ownCvBuildError`). So own CVs cannot
-  go live without the address, also not by setting the repository variable.
+`web/src/content/impressum.ts` holds four fields: `name`, `street`, `city` (postal code and city),
+`email`. While any is empty, the footer shows no Impressum link (the dialog is not even rendered).
 
 Once filled, the footer shows "Impressum" (German page) or "Legal notice" (English; "البيانات
 القانونية" on the Arabic page). The dialog is in German on the German page ("Angaben gemäß § 5
@@ -371,7 +374,8 @@ and in the page.
 | The Arabic button shows "عربي" correctly | Chrome showed it right already (checked in the browser, EN and AR pages); the letters were stored in the right order. A "reversed" look most likely came from a terminal or text dump, which do not lay out right-to-left text. Each language button now has its own `dir` (`rtl` for Arabic), so it reads right to left in every browser | `shell.test.tsx` (code points ع ر ب ي, `dir="rtl"`) |
 | (new) The function ran near the visitor, not always in Frankfurt | `?forceFunctionRegion=eu-central-1` on every call | `api.test.ts`; on the hosted project a preflight answered `x-sb-edge-region: eu-central-1` (and `us-east-1` when asked for that) |
 | (new) "Review what will be sent" during a check | It rebuilt the preview while the check ran; now disabled | `checker.test.tsx` |
-| (DPIA, M1) Only your own CV | The own-CV consent box starts with "I am checking my own CV." ("Ich prüfe meinen eigenen Lebenslauf." / "أفحص سيرتي الذاتية الخاصة بي."); the box of "Run it live" (the made-up example) does not. The full notice starts "Your CV and the job ad" with "This page is for applicants who check their own CV, not for choosing between applicants." Not live yet (needs a push) | `checker.test.tsx` (en, de, ar; the example box), `shell.test.tsx` (en, de, ar) |
+| (DPIA, M1) Only your own CV | The own-CV consent box starts with "I am checking my own CV." ("Ich prüfe meinen eigenen Lebenslauf." / "أفحص سيرتي الذاتية الخاصة بي."); the box of "Run it live" (the made-up example) does not. The full notice starts "Your CV and the job ad" with "This page is for applicants who check their own CV, not for choosing between applicants." In the live code since 2026-12-16 (commit 7f69ffe), shown since own CVs are on | `checker.test.tsx` (en, de, ar; the example box), `shell.test.tsx` (en, de, ar) |
+| (2026-12-17) Own CVs without an Impressum | The full notice names the controller like the short one: "Ghassan Abu Khaled. Contact:" with the email link, no address and no "[to fill in]". The build check that required the Impressum is removed | `legal.test.tsx` (en, de, ar); `VITE_OWN_CV=on npx vite build` stopped before and passes now |
 
 ## 7. Own CVs switched on (local test)
 
@@ -390,15 +394,15 @@ browser's resource list showed **no request that left localhost**. Checked in Ch
 | check | loading steps; during it all fields read-only, "Load the example", the PDF input disabled; "Try an example" did not swap the CV |
 | answer | the result; **consent box unticked again**, "Check the fit" disabled |
 | edit the preview | the result disappears |
-| Privacy (EN, DE, AR) | the full notice, the email link inside the dialog, "[to fill in]" for name and address, Arabic right to left |
+| Privacy (EN, DE, AR) | the full notice, the email link inside the dialog, "[to fill in]" for name and address (removed on 2026-12-17), Arabic right to left |
 | Impressum | no link while empty; with made-up data (Erika Mustermann, filled in for the screenshot and emptied again) the German and English dialogs |
 | Arabic button | "عربي" right to left |
 
 Screenshots (local, not in git): `data/screens/16_own_cv/` (01 input … 13 language buttons).
 
 `npm test`: 156 tests in 19 files pass; `npm run typecheck` passes; `npm run lint`: no errors (the
-same 7 warnings as before, none in the changed files); `npm run build` passes with own CVs off and
-stops with own CVs on and an empty Impressum.
+same 7 warnings as before, none in the changed files); `npm run build` passes with own CVs off and,
+since the Impressum check is gone (2026-12-17), with own CVs on.
 
 ## Open questions (not answered by the docs)
 

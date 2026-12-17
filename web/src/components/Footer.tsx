@@ -44,7 +44,7 @@ export function Footer({ ownCv, impressum = IMPRESSUM }: { ownCv: boolean; impre
           )}
         </nav>
       </div>
-      <PrivacyDialog open={privacy} onClose={() => setPrivacy(false)} full={ownCv} impressum={impressum} />
+      <PrivacyDialog open={privacy} onClose={() => setPrivacy(false)} full={ownCv} />
       {hasImpressum && <ImpressumDialog open={legal} onClose={() => setLegal(false)} impressum={impressum} />}
     </footer>
   )
