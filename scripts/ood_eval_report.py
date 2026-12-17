@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""New-style test (doc/12_new_style_test.md), part 5: the report of the exam on the 150 new pairs.
+"""New-style test (doc/12_new_style_test.md), part 5: report on the 150 manually labeled pairs.
 
-Compares the trained (merged) model and base Qwen3.5-4B with the teacher, with the measures of step 11
+Compares the trained (merged) model and base Qwen3.5-4B with the manual labels, using the measures of step 11
 (scripts/eval_modal.py: parse, metrics, fairness), and puts the numbers next to the step-11 results on
 the 600 old-style test pairs (data/eval/metrics.json). Mac only, no Modal, no cost.
 
@@ -36,7 +36,7 @@ def read_jsonl(path):
 def load():
     ids = E.read_ids(OOD / "test" / "test_ids.txt")
     lines = read_jsonl(OOD / "test" / "test.jsonl")
-    teacher = {pid: json.loads(r["messages"][2]["content"]) for pid, r in zip(ids, lines)}
+    manual_labels = {pid: json.loads(r["messages"][2]["content"]) for pid, r in zip(ids, lines)}
     pairs = {p["pair_id"]: p for p in read_jsonl(OOD / "pairs" / "pairs.jsonl")}
     personas = {p["cv_id"]: p for p in read_jsonl(OOD / "cvs" / "personas.jsonl")}   # groups and fairness only
     cvs = {c["cv_id"]: c for c in read_jsonl(OOD / "cvs" / "cvs.jsonl")}
@@ -44,23 +44,23 @@ def load():
     tokens = json.loads((OOD / "test" / "prompt_tokens.json").read_text())
     answers = {name: {a["pair_id"]: a for a in read_jsonl(EVAL_DIR / f"answers_{name}.jsonl")} for name in SYSTEMS}
     run_info = json.loads((EVAL_DIR / "run_info.json").read_text())
-    return ids, teacher, pairs, personas, cvs, jobs, tokens, answers, run_info
+    return ids, manual_labels, pairs, personas, cvs, jobs, tokens, answers, run_info
 
 
 def build():
-    ids, teacher, pairs, personas, cvs, jobs, tokens, answers, run_info = load()
+    ids, manual_labels, pairs, personas, cvs, jobs, tokens, answers, run_info = load()
     step11 = json.loads(STEP11_METRICS.read_text())["systems"]
     step11_run = json.loads(STEP11_RUN.read_text())
     parsed = {name: {pid: E.parse(answers[name][pid]["answer"]) for pid in ids} for name in SYSTEMS}
 
     def items(name, subset=None):
-        return [(pairs[pid], teacher[pid], *parsed[name][pid]) for pid in (subset or ids)]
+        return [(pairs[pid], manual_labels[pid], *parsed[name][pid]) for pid in (subset or ids)]
 
     results = {name: E.metrics(items(name)) for name in SYSTEMS}
     n = len(ids)
     out = [f"# New-style test: {n} new pairs", "",
-           "Built by `scripts/ood_eval_report.py`. Rules: `doc/12_new_style_test.md`. The teacher's answers "
-           "(claude-opus-5-5, same prompt as step 8) are the reference. Shares are of all pairs; an answer without a "
+           "Built by `scripts/ood_eval_report.py`. Rules: `doc/12_new_style_test.md`. The manually authored labels "
+           "are the reference. Shares are of all pairs; an answer without a "
            "usable score or fit counts as a miss. **step 11** = the 600 old-style test pairs (`data/eval/`), "
            "**new** = 30 new CVs written freely by claude-sonnet-5-5 × 61 new job ads.", ""]
     for note in run_info.get("notes", []):
@@ -78,10 +78,10 @@ def build():
     row("all 8 fields", lambda r: E.pct(r["all_fields"]))
     row("score: mean error", lambda r: E.num(r["mae"]))
     row("score: median error", lambda r: E.num(r["median_error"]))
-    row("score: mean (system − teacher)", lambda r: E.gap(r["bias"]))
+    row("score: mean (system − manual label)", lambda r: E.gap(r["bias"]))
     row("score within 5 points", lambda r: E.pct(r["within_5"]))
     row("score within 10 points", lambda r: E.pct(r["within_10"]))
-    row("fit same as teacher", lambda r: E.pct(r["fit_same"]))
+    row("fit same as manual label", lambda r: E.pct(r["fit_same"]))
     for key in ("matching_skills", "missing_skills"):
         row(f"{key}: P / R / F1", lambda r, k=key: f"{100 * r[k]['precision']:.0f} / {100 * r[k]['recall']:.0f} / "
             f"{100 * r[k]['f1']:.0f}")
@@ -99,25 +99,25 @@ def build():
         lat = statistics.median(info["latency_seconds"]) if info["latency_seconds"] else None
         return f"{info['batch_seconds'] / info['answers_in_batch']:.2f} s batch; {E.num(lat, 1)} s alone"
     out.append("| time per answer | " + " | ".join(time_cell(s, w) for s, w in cols) + " |")
-    corr = {s: statistics.correlation(*zip(*[(teacher[pid]["score"], E.score_of(parsed[s][pid][0])) for pid in ids
+    corr = {s: statistics.correlation(*zip(*[(manual_labels[pid]["score"], E.score_of(parsed[s][pid][0])) for pid in ids
                                               if E.score_of(parsed[s][pid][0]) is not None])) for s in SYSTEMS}
-    out += ["", f"Correlation with the teacher's score on the new pairs: trained {corr['trained']:.2f}, base "
+    out += ["", f"Correlation with the manual scores on the new pairs: trained {corr['trained']:.2f}, base "
             f"{corr['base']:.2f} (step 11: trained 0.98).", ""]
 
     # 3x3
-    out += ["## Fit against the teacher (new pairs)", ""]
+    out += ["## Fit against manual labels (new pairs)", ""]
     for s in SYSTEMS:
         conf = results[s]["confusion"]
         extra = any(conf[t].get("none") for t in E.FITS)
-        out += [f"| teacher ↓ / {s} → | good | medium | bad |" + (" no fit |" if extra else ""),
+        out += [f"| manual label ↓ / {s} → | good | medium | bad |" + (" no fit |" if extra else ""),
                 "|---|---|---|---|" + ("---|" if extra else "")]
         for t in E.FITS:
             out.append(f"| {t} ({sum(conf[t].values())}) | " + " | ".join(str(conf[t].get(x, 0)) for x in E.FITS)
                        + (f" | {conf[t].get('none', 0)}" if extra else "") + " |")
         out.append("")
-    near = [pid for pid in ids if parsed["trained"][pid][0] and parsed["trained"][pid][0].get("fit") != teacher[pid]["fit"]]
-    border = sum(min(abs(teacher[pid]["score"] - 40), abs(teacher[pid]["score"] - 70)) <= 5 for pid in near)
-    out += [f"Trained fit misses: {len(near)}, of which {border} have a teacher score within 5 points of a border (40 or 70).", ""]
+    near = [pid for pid in ids if parsed["trained"][pid][0] and parsed["trained"][pid][0].get("fit") != manual_labels[pid]["fit"]]
+    border = sum(min(abs(manual_labels[pid]["score"] - 40), abs(manual_labels[pid]["score"] - 70)) <= 5 for pid in near)
+    out += [f"Trained fit misses: {len(near)}, of which {border} have a manual score within 5 points of a border (40 or 70).", ""]
 
     # groups
     def persona_of(pid):
@@ -138,16 +138,16 @@ def build():
         ("German level in the CV", lambda pid: persona_of(pid)["german_level"]),
         ("Background (persona)", lambda pid: "German" if persona_of(pid)["background"] in E.GERMAN_BACKGROUNDS else "international"),
         ("Job field (step 7 rules)", lambda pid: pairs[pid]["job_field"]),
-        ("Teacher fit", lambda pid: teacher[pid]["fit"]),
+        ("Manual fit", lambda pid: manual_labels[pid]["fit"]),
     ]
-    out += ["## By group", "", "Mean score error / score within 10 points / fit same as the teacher. "
+    out += ["## By group", "", "Mean score error / score within 10 points / fit same as the manual labels. "
             "Groups are small (5 pairs per CV), so single CVs move these numbers.", ""]
     group_metrics = {}
     for title, key_fn in groups:
         by = defaultdict(list)
         for pid in ids:
             by[key_fn(pid)].append(pid)
-        out += [f"### {title}", "", "| group | pairs | CVs | trained | base | teacher mean score |", "|---|---|---|---|---|---|"]
+        out += [f"### {title}", "", "| group | pairs | CVs | trained | base | manual mean score |", "|---|---|---|---|---|---|"]
         for g in sorted(by, key=str):
             sub = {s: E.metrics(items(s, by[g]), llm=False) for s in SYSTEMS}
             group_metrics.setdefault(title, {})[g] = {s: {"mae": sub[s]["mae"], "within_10": sub[s]["within_10"],
@@ -155,11 +155,11 @@ def build():
             cv_n = len({pairs[pid]["cv_id"] for pid in by[g]})
             out.append(f"| {g} | {len(by[g])} | {cv_n} | " + " | ".join(
                 f"{E.num(sub[s]['mae'])} / {E.pct(sub[s]['within_10'])} / {E.pct(sub[s]['fit_same'])}" for s in SYSTEMS)
-                + f" | {statistics.mean(teacher[pid]['score'] for pid in by[g]):.1f} |")
+                + f" | {statistics.mean(manual_labels[pid]['score'] for pid in by[g]):.1f} |")
         out.append("")
 
     # per CV
-    out += ["### Per CV (trained)", "", "| CV | persona | words | prompt tokens (max) | mean error | fit same | teacher scores |",
+    out += ["### Per CV (trained)", "", "| CV | persona | words | prompt tokens (max) | mean error | fit same | manual scores |",
             "|---|---|---|---|---|---|---|"]
     by_cv = defaultdict(list)
     for pid in ids:
@@ -170,16 +170,16 @@ def build():
         desc = (f"{p['field']}, {p['level']}, {p['cv_language']}, {p['pages']}p, {p['format']}"
                 + (f", messy: {'+'.join(p['messy_features'])}" if p["messy"] else "") + (", career change" if p["career_changer"] else ""))
         out.append(f"| {cv_id} | {desc} | {cvs[cv_id]['words']} | {max(tokens['per_pair'][x] for x in pids)} | "
-                   f"{E.num(m['mae'])} | {E.pct(m['fit_same'])} | {', '.join(str(teacher[x]['score']) for x in pids)} |")
+                   f"{E.num(m['mae'])} | {E.pct(m['fit_same'])} | {', '.join(str(manual_labels[x]['score']) for x in pids)} |")
     out.append("")
 
     # biggest misses
-    errs = sorted(((abs(E.score_of(parsed["trained"][pid][0]) - teacher[pid]["score"]), pid) for pid in ids
+    errs = sorted(((abs(E.score_of(parsed["trained"][pid][0]) - manual_labels[pid]["score"]), pid) for pid in ids
                    if E.score_of(parsed["trained"][pid][0]) is not None), reverse=True)[:10]
     out += ["## Largest score errors of the trained model", "",
-            "| pair | teacher | trained | CV | job | teacher on experience | trained on experience |", "|---|---|---|---|---|---|---|"]
+            "| pair | manual label | trained | CV | job | manual label on experience | trained on experience |", "|---|---|---|---|---|---|---|"]
     for err, pid in errs:
-        p, t, d = pairs[pid], teacher[pid], parsed["trained"][pid][0]
+        p, t, d = pairs[pid], manual_labels[pid], parsed["trained"][pid][0]
         out.append(f"| {pid} | {t['score']} ({t['fit']}) | {d['score']} ({d.get('fit')}) | {p['cv_target_role']} ({p['cv_level']}) | "
                    f"{jobs[p['job_refnr']]['title'][:55]} | {t['experience'][:110]} | {str(d.get('experience', ''))[:110]} |")
     out.append("")
@@ -197,9 +197,9 @@ def build():
             "| system | mean German | mean international | gap, same skill-match band | gap, jobs without German required "
             f"({len(no_german)} pairs) |", "|---|---|---|---|---|"]
     fairness = {}
-    for name in ("teacher",) + SYSTEMS:
-        if name == "teacher":
-            rows = [(pairs[pid], teacher[pid]["score"]) for pid in ids]
+    for name in ("manual labels",) + SYSTEMS:
+        if name == "manual labels":
+            rows = [(pairs[pid], manual_labels[pid]["score"]) for pid in ids]
         else:
             rows = [(pairs[pid], E.score_of(parsed[name][pid][0])) for pid in ids if E.score_of(parsed[name][pid][0]) is not None]
         ger = [s for p, s in rows if background(p) == "German"]

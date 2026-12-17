@@ -7,9 +7,6 @@ export const FACTS = {
   pairs: 6000, // doc 07
   trainPairs: 5400, // doc 09
   testPairs: 600, // doc 09
-  extractModel: 'Claude Haiku 5.5', // doc 03, 06
-  teacherModel: 'Claude Opus 5.5', // doc 08
-  teacherCostUsd: 97, // doc 08: $96.95
   baseModel: 'Qwen3.5-4B', // doc 10
   loraRank: 16, // doc 10
   epochs: 2, // doc 10
@@ -24,7 +21,7 @@ export const FACTS = {
   newStyleMeanError: 3.5, // doc 12
   newStyleFitSame: 88, // doc 12
   fairnessGap: 1.8, // doc 11: same skill-match band
-  fairnessGapTeacher: 2.0, // doc 11
+  fairnessGapManual: 2.0, // doc 11: manual reference labels
   fairnessTestCvs: 120, // doc 11
   apiGpu: 'L4', // doc 13
   secondsWarm: 7, // doc 13

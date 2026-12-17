@@ -1,12 +1,12 @@
 # Step 9: Make the training data
 
 Script: `scripts/make_train_data.py` (no API calls, runs in about 30 seconds)
-Input: `data/pairs/pairs.jsonl` (split), `data/labels/labels.jsonl` (teacher answers),
+Input: `data/pairs/pairs.jsonl` (split), `data/labels/labels.jsonl` (AI-generated labels),
 `data/cvs/cvs.jsonl` (CV texts), `data/extracted/jobs_final.jsonl` (job ads),
 `data/cvs/cv_profiles.jsonl` (only to check that no card name is in a CV). All read only.
 
-The teacher's labels from step 8 become chat examples for fine-tuning a small model (Qwen3.5-4B
-with Unsloth on Kaggle). Each example is one CV, one job ad and the teacher's answer.
+The AI-generated labels from step 8 become chat examples for fine-tuning a small model
+(Qwen3.5-4B with Unsloth on Kaggle). Each example is one CV, one job ad and its label.
 
 | Output | Content |
 |---|---|
@@ -55,7 +55,7 @@ You compare a CV with a job ad. Answer only with JSON in this format:
  "tip": "<one or two sentences to the candidate>"}
 ```
 
-It is short on purpose. The long rules of the teacher (step 8: points for skills, experience and
+It is short on purpose. The scoring guidance documented in step 8 (points for skills, experience and
 languages, fairness) are not in it: the small model learns them from the 5,400 answers. The file
 has no newline at the end. Use it exactly as it is, also in the app. An editor that adds a newline
 on save changes the text.
@@ -74,16 +74,15 @@ Job:
 ```
 
 - `cv_text` is the CV from step 6, with `[NAME]` instead of a name. `title` and
-  `full_description` are the job ad. These are the same texts the teacher saw, only with "CV:" /
-  "Job:" instead of the `<cv>` / `<job>` tags. Each text is stripped of spaces at the start and end,
-  nothing else is changed.
-- **Today** is December 2026 in every line, because that is the date the teacher was given: "heute"
+  `full_description` are the job ad. Each text is stripped of spaces at the start and end, nothing
+  else is changed.
+- **Today** is December 2026 in every line as the reference date: "heute"
   / "present" in a CV means 12/2026. The app should give the real month in the same form
   ("Today: March 2027").
 
 ### assistant
 
-The teacher's answer from `labels.jsonl` as compact JSON (no spaces), with the keys always in
+The AI-generated label from `labels.jsonl` as compact JSON (no spaces), with the keys always in
 this order: `score`, `fit`, `matching_skills`, `missing_skills`, `experience`, `german`
 (`needed`, `cv_has`, `ok`), `english` (the same), `tip`. Umlauts are written as letters, not
 `ü`. The field meanings are in step 8.
@@ -91,7 +90,7 @@ this order: `score`, `fit`, `matching_skills`, `missing_skills`, `experience`, `
 ### Left out
 
 Only the texts above go into a line. Not in the files: the card fields (name, origin,
-background, gender, ...), `expected_fit`, `teacher_model`, the pair and CV ids, and the job facts
+background, gender, ...), `expected_fit`, `label_source`, the pair and CV ids, and the job facts
 from step 3 (employer, city, skills lists, ...). The ids are in the separate `*_ids.txt` files.
 
 ## Train / test
@@ -105,7 +104,7 @@ shared between the files, as in step 7.
 | train.jsonl | 5,400 | 1,080 | 1,503 | 2,433 | 1,464 |
 | test.jsonl | 600 | 120 | 150 | 285 | 165 |
 
-(good / medium / bad = the teacher's fit.) The lines are in the order of `pairs.jsonl`, so the 5
+(good / medium / bad = the fit assigned by the AI model.) The lines are in the order of `pairs.jsonl`, so the 5
 pairs of a CV are next to each other. The trainer shuffles the lines in every epoch
 (the default of Unsloth / TRL), so the script does not.
 
@@ -124,7 +123,7 @@ The script reads its own files back and stops with an error if a check fails:
   true / false; and it is compact (writing it again gives the same text);
 - **no CV is in both files**, checked on the CV texts in the files and on the `cv_id`s.
 
-Also checked once by hand with a separate script: no key named `expected_fit`, `teacher_model`,
+Also checked once by hand with a separate script: no key named `expected_fit`, `label_source`,
 `pair_id`, `cv_id`, `origin`, `background` or `gender` anywhere in the files, and the zip holds
 the same bytes as the files.
 
@@ -152,7 +151,7 @@ answer.
   2,023), a CV 376 (max 981). The lines over 2,048 have job texts with a median of 5,800
   characters, against 3,500 over all lines.
 - **For the next step:** with a limit of 2,048 the trainer would cut 761 lines at the end, which is
-  the teacher's answer. A limit of 4,096 (or 3,200) keeps every line whole. The longest answer is
+  the label. A limit of 4,096 (or 3,200) keeps every line whole. The longest answer is
   328 tokens, so 512 new tokens are enough in the app.
 
 ## In the app
@@ -175,8 +174,8 @@ MB.
 
 - **One date only.** Every line says December 2026. The model has not seen another "Today", so it
   may not count the years of a current job as well when the app gives another month.
-- **The model learns the teacher's answers, mistakes included.** The labels are one reading by
-  one teacher (step 8: the score of the same pair moves by about 3.5 points between runs).
+- **The model learns the AI-generated labels, including any mistakes.** A sample was checked by
+  hand, but the labels were not individually reviewed by a person.
 - **Jobs are shared between train and test.** The 600 test lines test new CVs, not new job ads
   (step 7).
 - **The fit ranges are in the system message, the scoring rules are not.** The small model has

@@ -501,7 +501,7 @@ def write_labels(pairs, done):
             if not record:
                 continue
             row = {"pair_id": p["pair_id"], "split": p["split"], "cv_id": p["cv_id"],
-                   "job_refnr": p["job_refnr"], **record["result"], "teacher_model": record["model"],
+                   "job_refnr": p["job_refnr"], **record["result"], "label_source": record["model"],
                    "expected_fit": p["expected_fit"]}
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
             n += 1

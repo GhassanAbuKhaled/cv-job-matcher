@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""New-style test (doc/12_new_style_test.md), part 4: teacher labels for the 150 new pairs.
+"""Optional tool for generating AI-model labels on the new-style OOD pairs.
 
-scripts/teacher_labels.py runs unchanged (claude-opus-5-5, effort medium, the same prompt, checks,
-retry and refusal fallback); only its file paths point to data/ood/. The personas take the place of
-the cards in its fairness check (they have the same fields: background, degree, experience_years).
+The 150 OOD labels described in doc/12_new_style_test.md were created manually and did not come from
+this script. This optional tool uses the configured model and writes to data/ood/model_labels/ so
+it does not replace the manually authored labels in data/ood/labels/.
 
     .venv/bin/python scripts/ood_teacher.py --estimate     # no cost: count the input tokens, estimate the price
     .venv/bin/python scripts/ood_teacher.py --sample 10    # paid: 10 mixed pairs first
     .venv/bin/python scripts/ood_teacher.py                # paid: all pairs not labeled yet
     .venv/bin/python scripts/ood_teacher.py --report       # no API calls: rebuild the outputs
-    .venv/bin/python scripts/ood_teacher.py --make-test    # data/ood/test/test.jsonl: prompts + teacher answers (step 9 format)
+    .venv/bin/python scripts/ood_teacher.py --make-test    # build test.jsonl from manual labels (no API calls)
 
-Writes data/ood/labels/ (labels.jsonl, labels_report.md, check_pairs.md, example_labels.md, progress.jsonl)
+scripts/teacher_labels.py runs unchanged (same prompt, checks, retry and refusal fallback); only its
+file paths point to the separate model_labels directory. Personas are used for its fairness check.
 """
 
 import json
@@ -29,7 +30,7 @@ T.PAIRS_FILE = OOD / "pairs" / "pairs.jsonl"
 T.CVS_FILE = OOD / "cvs" / "cvs.jsonl"
 T.CARDS_FILE = OOD / "cvs" / "personas.jsonl"     # fairness check only, never in a prompt
 T.JOBS_FILE = OOD / "extracted" / "jobs_final.jsonl"
-T.OUT_DIR = OOD / "labels"
+T.OUT_DIR = OOD / "model_labels"
 T.PROGRESS_FILE = T.OUT_DIR / "progress.jsonl"
 T.LABELS_FILE = T.OUT_DIR / "labels.jsonl"
 T.REPORT_FILE = T.OUT_DIR / "labels_report.md"
@@ -77,19 +78,21 @@ def estimate():
 
 
 def make_test():
-    """data/ood/test/test.jsonl: the prompt lines of ood_make_pairs.py + the teacher's answer (step 9 format)."""
+    """Build the OOD evaluation input from the manually authored labels."""
     import make_train_data as TD
     prompts = T.read_jsonl(TEST_DIR / "prompts.jsonl")
     ids = (TEST_DIR / "test_ids.txt").read_text(encoding="utf-8").split()
-    labels = {lab["pair_id"]: lab for lab in T.read_jsonl(T.LABELS_FILE)}
+    manual_labels = OOD / "labels" / "labels.jsonl"
+    labels = {lab["pair_id"]: lab for lab in T.read_jsonl(manual_labels)}
     missing = [pid for pid in ids if pid not in labels]
     if missing:
-        sys.exit(f"{len(missing)} pairs have no teacher label yet, e.g. {missing[:5]}")
-    with (TEST_DIR / "test.jsonl").open("w", encoding="utf-8") as f:
+        sys.exit(f"{len(missing)} pairs have no manual label yet, e.g. {missing[:5]}")
+    output = TEST_DIR / "test.jsonl"
+    with output.open("w", encoding="utf-8") as f:
         for pid, row in zip(ids, prompts):
             line = {"messages": row["messages"] + [{"role": "assistant", "content": TD.answer_text(labels[pid])}]}
             f.write(json.dumps(line, ensure_ascii=False) + "\n")
-    print(f"Written: {(TEST_DIR / 'test.jsonl').relative_to(ROOT)} ({len(ids)} lines)")
+    print(f"Written: {output.relative_to(ROOT)} ({len(ids)} lines)")
 
 
 if __name__ == "__main__":

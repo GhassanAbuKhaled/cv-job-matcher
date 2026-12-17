@@ -133,16 +133,16 @@ export const en = {
   'how.lead': 'From raw job ads to a deployed API in five steps, each one scripted, tested and documented.',
   'how.data.title': 'Data',
   'how.data.body':
-    '{rawAds} German IT job ads from the Bundesagentur für Arbeit, cleaned and turned into facts with {extractModel}: {itAds} IT ads. {cvs} made-up CVs ({messy} of them deliberately messy), paired into {pairs} CV and job pairs.',
-  'how.teacher.title': 'Teacher',
-  'how.teacher.body':
-    '{teacherModel} rated all {pairs} pairs with a score, the fit, the skills, the languages and a tip. These answers are what the small model learns from. Cost: {cost}.',
+    '{rawAds} German IT job ads from the Bundesagentur für Arbeit, cleaned and turned into facts with an AI model: {itAds} IT ads. {cvs} made-up CVs ({messy} of them deliberately messy), paired into {pairs} CV and job pairs.',
+  'how.labels.title': 'AI labels + sample review',
+  'how.labels.body':
+    'I labeled all {pairs} CV–job pairs with a large AI model and checked a sample by hand.',
   'how.training.title': 'Training',
   'how.training.body':
     '{baseModel} fine-tuned with LoRA (rank {rank}) on {trainPairs} pairs: {epochs} epochs, {minutes} minutes on one {gpu} GPU. Cost: about {cost}.',
   'how.exam.title': 'Exam',
   'how.exam.body':
-    '{testPairs} pairs the model never saw: off by {err} points on average (the untrained model: {errBase}), the same fit as the teacher in {fit}% ({fitBase}%), skills F1 {f1}. With new kinds of CVs and new job ads: {nsErr} points and {nsFit}%.',
+    '{testPairs} pairs the model never saw: off by {err} points on average (the untrained model: {errBase}), the same fit as the AI-generated labels in {fit}% ({fitBase}%), skills F1 {f1}. With new kinds of CVs and new job ads: {nsErr} points and {nsFit}%.',
   'how.api.title': 'API',
   'how.api.body':
     'vLLM on one {gpu} GPU at Modal: about {warm} seconds per answer, about {cold} seconds after sleeping. In front, a Supabase Edge Function checks the input, allows {perVisitor} checks per visitor and {perDay} per day, and stores no text.',
@@ -151,18 +151,18 @@ export const en = {
   'about.lead':
     'A portfolio project: one developer, one complete AI product, from the data to a deployed API and this page.',
   'about.exam.title': 'The exam',
-  'about.exam.lead': '{n} CV and job pairs the model had never seen, compared with the teacher’s answers.',
+  'about.exam.lead': '{n} CV and job pairs the model had never seen, compared with the AI-generated reference labels.',
   'about.stat.error': 'Score error',
-  'about.stat.error.note': 'points off the teacher on average. Lower is better.',
-  'about.stat.fit': 'Same fit as the teacher',
-  'about.stat.fit.note': 'good, medium or bad, the same as the teacher. Higher is better.',
+  'about.stat.error.note': 'points off the AI-generated labels on average. Lower is better.',
+  'about.stat.fit': 'Same fit as the AI labels',
+  'about.stat.fit.note': 'good, medium or bad, the same as the reference labels. Higher is better.',
   'about.stat.fair': 'Fairness gap',
-  'about.stat.fair.note': 'points between German and international candidates with the same skills. The teacher’s gap is +{teacher}.',
+  'about.stat.fair.note': 'points between German and international candidates with the same skills. The AI-label reference gap is +{labels}.',
   'about.trained': 'Trained',
   'about.untrained': 'Untrained',
   'about.fairness.title': 'Fairness',
   'about.fairness.body':
-    'German and international candidates with the same skills get almost the same scores. The trained model’s gap (+{gap} points within the same skill band) is not larger than its teacher’s (+{teacher}). Names are never part of the input: they become [NAME] in training and on this page. The test set has {cvs} CVs, so gaps like these move by a few points.',
+    'German and international candidates with the same skills get almost the same scores. The trained model’s gap (+{gap} points within the same skill band) is not larger than the AI-label reference gap (+{labels}). Names are never part of the input: they become [NAME] in training and on this page. The test set has {cvs} CVs, so gaps like these move by a few points.',
   'about.responsible.title': 'Responsible by design',
   'about.responsible.1': 'Your browser removes the name and contact details before anything is sent.',
   'about.responsible.2': 'You see exactly what is sent, and no text is sent without your consent.',

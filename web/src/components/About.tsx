@@ -58,7 +58,7 @@ export function About() {
     {
       label: t('about.stat.fair'),
       big: <CountUp value={F.fairnessGap} digits={1} prefix="+" />,
-      note: t('about.stat.fair.note', { teacher: formatNumber(F.fairnessGapTeacher, lang, 1) }),
+      note: t('about.stat.fair.note', { labels: formatNumber(F.fairnessGapManual, lang, 1) }),
       extra: null,
     },
   ]
@@ -83,7 +83,7 @@ export function About() {
         <div>
           <h3 className="text-xl font-semibold">{t('about.fairness.title')}</h3>
           <p className="mt-3 leading-relaxed text-muted">
-            {t('about.fairness.body', { gap: formatNumber(F.fairnessGap, lang, 1), teacher: formatNumber(F.fairnessGapTeacher, lang, 1), cvs: formatNumber(F.fairnessTestCvs, lang) })}
+            {t('about.fairness.body', { gap: formatNumber(F.fairnessGap, lang, 1), labels: formatNumber(F.fairnessGapManual, lang, 1), cvs: formatNumber(F.fairnessTestCvs, lang) })}
           </p>
         </div>
         <div>

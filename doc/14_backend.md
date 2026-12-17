@@ -179,7 +179,7 @@ tests, lint and typecheck pass.
 frees one; another IP still gets in; at 50 in all `limit_total` for everyone and for warmups; warmup
 `ok` then `recent`; after 50 warmups `limit_warmup`; a raw IP address in `bucket` is refused.
 
-**`scripts/test_backend.py`** against the function, with 2 test pairs of step 13 (teacher: good and bad):
+**`scripts/test_backend.py`** against the function, with 2 test pairs of step 13 (AI-generated reference labels: good and bad):
 
 | | local (`supabase start`, model from `modal serve`) | deployed |
 |---|---|---|
@@ -188,8 +188,8 @@ frees one; another IP still gets in; at 50 in all `limit_total` for everyone and
 | no apikey, unknown action, missing fields | 401, 400, 422 | 401, 400, 422 |
 | CV of 15,001 characters | 413 in 0.01 s | 413 in 0.3 s |
 | body over 200 KB | 413 | 413 (after the fix below) |
-| cv_0138_4 (teacher 85 good) | **86 good**, 6.6 s (model awake) | **86 good**, 87.2 s (cold start) |
-| cv_0403_1 (teacher 28 bad) | **30 bad**, 6.6 s | **30 bad**, 7.7 s |
+| cv_0138_4 (reference label 85 good) | **86 good**, 6.6 s (model awake) | **86 good**, 87.2 s (cold start) |
+| cv_0403_1 (reference label 28 bad) | **30 bad**, 6.6 s | **30 bad**, 7.7 s |
 | rate limit | 5 answers, then 429 `limit_ip`, `Retry-After` 52,005 s | 5 answers, then 429 `limit_ip`, `Retry-After` 50,695 s |
 | checks | 10 of 14 (the 4 CORS header checks: see below) | **15 of 15** |
 

@@ -10,14 +10,15 @@ from the raw data to a deployed API and a web page.
 
 | Step | What happened | Key numbers |
 |---|---|---|
-| **Data** | German IT job ads from the Bundesagentur für Arbeit, cleaned and turned into facts with Claude Haiku 5.5; made-up CVs written to match | 1,000 ads → 839 IT ads; 1,200 CVs (200 deliberately messy); 6,000 CV and job pairs |
-| **Teacher** | Claude Opus 5.5 rated every pair: score, fit, skills, languages, tip | 6,000 answers for $97 |
-| **Training** | Qwen3.5-4B fine-tuned with LoRA (rank 16) on the teacher's answers | 5,400 pairs, 2 epochs, 66 minutes on one A100, about $2.60 |
-| **Exam** | 600 pairs the model never saw, compared with the teacher | off by 3.0 points on average (untrained: 12.8); same fit in 92.3% (untrained: 42.7%); skills F1 0.90; new kinds of CVs and jobs: 3.5 points, 88% |
+| **Data** | German IT job ads from the Bundesagentur für Arbeit, cleaned and turned into facts with an AI model; made-up CVs written to match | 1,000 ads → 839 IT ads; 1,200 CVs (200 deliberately messy); 6,000 CV and job pairs |
+| **AI labels + review** | I labeled the 6,000 CV–job pairs with a large AI model and checked a sample by hand | 6,000 AI-generated labels |
+| **Training** | Qwen3.5-4B fine-tuned with LoRA (rank 16) on the AI-generated labels | 5,400 pairs, 2 epochs, 66 minutes on one A100, about $2.60 |
+| **Exam** | 600 pairs the model never saw, compared with the AI-generated labels | off by 3.0 points on average (untrained: 12.8); same fit in 92.3% (untrained: 42.7%); skills F1 0.90; new kinds of CVs and jobs: 3.5 points, 88% |
 | **API** | vLLM on one L4 GPU at Modal, behind a Supabase Edge Function | about 7 s per answer, about 80 s from sleep; 5 checks per visitor and 50 per day |
 
 **Fairness:** German and international candidates with the same skills get almost the same scores.
-The trained model's gap (+1.8 points, same skill band) is not larger than its teacher's (+2.0). Names
+The trained model's gap (+1.8 points, same skill band) is not larger than the AI-label
+reference gap (+2.0). Names
 are never part of the input: they become `[NAME]` in training and on the page. The test set has 120
 CVs, so gaps like these move by a few points.
 
@@ -36,12 +37,12 @@ CVs, so gaps like these move by a few points.
 |---|---|
 | [01](doc/01_get_data.md) | Get the job ads from the Bundesagentur für Arbeit |
 | [02](doc/02_clean_data.md) | Clean the ads: text, short ads, near-duplicates |
-| [03](doc/03_extract_data.md) | Extract the facts with Claude and keep the IT ads |
+| [03](doc/03_extract_data.md) | Extract the facts with an AI model and keep the IT ads |
 | [04](doc/04_merge_skills.md) | Merge the skill names |
 | [05](doc/05_cv_profiles.md) | Make CV profile cards |
-| [06](doc/06_make_cvs.md) | Write the CV texts with Claude |
+| [06](doc/06_make_cvs.md) | Write the CV texts with an AI model |
 | [07](doc/07_make_pairs.md) | Pair CVs with jobs |
-| [08](doc/08_teacher_labels.md) | Label the pairs with the teacher model |
+| [08](doc/08_teacher_labels.md) | Generate labels with a large AI model and check a sample by hand |
 | [09](doc/09_training_data.md) | Make the training data and the test split |
 | [10](doc/10_training.md) | Train the small model with LoRA |
 | [11](doc/11_evaluation.md) | The exam on 600 test pairs, with the fairness check |

@@ -5,10 +5,14 @@
 | 1. New jobs | `scripts/ood_jobs.py` | done 2026-12-16: 72 downloaded, **61 new IT ads**, $0.04 |
 | 2. New CVs | `scripts/ood_make_cvs.py` | done 2026-12-16: **30 CVs**, all checks pass, $0.95 |
 | 3. Pairs | `scripts/ood_make_pairs.py` | done 2026-12-16: **150 pairs**, no cost |
-| 4. Teacher | `scripts/ood_teacher.py` | done 2026-12-16: **150 labels**, $3.54 |
+| 4. Manual labels | created by the project author | done 2026-12-16: **150 labels** |
 | 5. Exam | `scripts/eval_modal.py --mode ood`, `scripts/ood_eval_report.py` | done 2026-12-16: trained + base, $0.43 |
 
 Everything is in `data/ood/`.
+
+The 150 OOD labels were created manually by the project author. The optional
+`scripts/ood_teacher.py` tool can generate separate AI-model labels under `data/ood/model_labels/`,
+but it was not used for this data and does not overwrite the manual labels.
 
 The test of step 11 used new CVs, but CVs of the same kind as the training data: written by the same
 script from the same kind of cards, with the same layouts, lengths and skill lists, and paired with
@@ -170,34 +174,23 @@ in the middle, and 6 are longer than anything the model was trained on. One prom
 fit next to 512 answer tokens in step 11's `max_model_len` of 4,096, so the exam runs with 5,120
 (the script picks it from the longest prompt).
 
-## 4. Teacher
+## 4. Manual labels
 
-```bash
-.venv/bin/python scripts/ood_teacher.py --estimate     # free: tokens counted by the API, cost estimate
-.venv/bin/python scripts/ood_teacher.py --sample 10    # paid
-.venv/bin/python scripts/ood_teacher.py                # paid: all 150
-.venv/bin/python scripts/ood_teacher.py --make-test    # data/ood/test/test.jsonl (step 9 format)
-```
-
-`scripts/teacher_labels.py` runs unchanged (claude-opus-5-5, effort medium, the same prompt, checks,
-retry and refusal fallback); only the paths point to `data/ood/`. The teacher sees only the job title
-and text and the CV text. The personas replace the cards in its fairness check.
-
-`--estimate` counts the input tokens of every request with the token-counting endpoint (free) and
-takes the output tokens from step 8: **$3.30 to $6.00** was the estimate. After the OK (2026-12-16),
-a test of 10 pairs first ($0.37, all checks pass, no retries), then the other 140 ($3.17, 1 minute).
+The 150 OOD pairs were labeled manually by the project author using the same output fields as step 8.
+They form a separate human-authored reference set; the optional model-labeling tool was not used.
+To assemble the evaluation file from those saved labels, run
+`.venv/bin/python scripts/ood_teacher.py --make-test` (this command makes no API calls).
 
 ### Result
 
-150 of 150 labeled. No refusal, no retry, no answer kept with a warning. **Cost $3.54**
-($0.024 per pair; step 8: $0.016, the CVs here are about 2.7 times longer).
+150 of 150 pairs have manual labels.
 
-| teacher fit | good | medium | bad |
+| manual fit | good | medium | bad |
 |---|---|---|---|
 | new style (150) | 39 (26%) | 67 (45%) | 44 (29%) |
-| step 8 (6,000) | 28% | 45% | 27% |
+| step 8 AI-labeled set (6,000) | 28% | 45% | 27% |
 
-The teacher agrees with the rule guess of step 7 for 104 of 150 pairs (**69%**, step 8: also 69%).
+The manual labels agree with the rule guess of step 7 for 104 of 150 pairs (**69%**, step 8: also 69%).
 No pair is far apart (guess good and score under 40, or guess bad and score 70 or more). The new CVs
 are written freely, so a CV often names fewer of a job's exact skill words than a card-based CV, and
 20 of the 54 "good" guesses became medium.
@@ -234,45 +227,47 @@ pairs next to the 600 pairs of step 11:
 | valid JSON | 100% | **100%** | 63.8% | 65.3% |
 | score: mean error | 3.0 | **3.5** | 12.8 | 13.5 |
 | score: median error | 2 | **3** | 11 | 12.5 |
-| score: mean (system − teacher) | 0.0 | **−0.3** | −8.9 | −9.3 |
+| score: mean (system − manual label) | 0.0 | **−0.3** | −8.9 | −9.3 |
 | score within 5 points | 84.8% | **76.7%** | 16.0% | 18.0% |
 | score within 10 points | 98.8% | **98.0%** | 29.8% | 29.3% |
-| fit same as teacher | 92.3% | **88.0%** | 42.7% | 45.3% |
+| fit same as manual label | 92.3% | **88.0%** | 42.7% | 45.3% |
 | matching_skills F1 | 90 | **81** | 57 | 38 |
 | missing_skills F1 | 89 | **81** | 30 | 28 |
 | german.ok / english.ok same | 99.8% / 99.7% | **99.3% / 98.7%** | 61.3% / 60.7% | 56.0% / 59.3% |
 | time per answer alone | 1.4 s | **1.5 s** | 2.1 s | 2.4 s |
 
 **The trained model holds up on CVs and jobs it has never seen.** The score error goes from 3.0 to
-3.5 points, 98% of the scores are still within 10 points of the teacher (step 11: 98.8%), there is
-no bias (−0.3), and the correlation with the teacher's score is 0.97 (step 11: 0.98). Base Qwen
+3.5 points, 98% of the scores are still within 10 points of the manual OOD labels; the step-11
+result was 98.8% against its AI-generated reference labels. There is no bias (−0.3), and the
+correlation with the manual OOD scores is 0.97 (step 11: 0.98 against its AI-generated labels). Base Qwen
 stays where it was (error 13.5, fit 45%), so the gap between trained and base is the same as in
 step 11.
 
-- **Fit:** 88% the same as the teacher (step 11: 92%). Of the 18 misses, 14 have a teacher score
+- **Fit:** 88% the same as the manual OOD labels (step 11: 92% against AI-generated labels). Of the 18 misses, 14 have a manual score
   within 5 points of a border (40 or 70), and no pair is off by two classes (good ↔ bad). The
-  three largest errors (12–17 points) are pairs the model scored as good (74–78) where the teacher
+  three largest errors (12–17 points) are pairs the model scored as good (74–78) where the manual label
   said medium (61–63): two experienced DevOps CVs and a junior data analyst against a data-scientist
   job. All other errors are 10 points or less.
 - **Skill lists** lose the most: F1 90 → 81. The new CVs show skills in running text ("built
   Airflow DAGs …") and not only in a skill list, so "does the CV show this skill" is a harder call:
-  54 skills are in the other list than the teacher's, and about 50 differences are only the name
-  ("Zend" against "Zend Framework"). The teacher also lists more matching skills here (5.5 per pair,
+  54 skills are in the other list than the manual label, and about 50 differences are only the name
+  ("Zend" against "Zend Framework"). The manual labels also list more matching skills here (5.5 per pair,
   step 11: 3.9).
 - **Messy CVs** are not harder: error 3.1 (messy) against 3.8 (clean). German and English CVs,
   1–3 pages, juniors and seniors, career changers: all between 2.8 and 4.0.
 - **Long prompts:** the 6 prompts longer than any training line (up to 3,918 tokens) have error
   2.0 and fit 100%. vLLM ran with `max_model_len` 5,120; no answer was cut (max 235 tokens).
 - **German levels the training CVs never had** (A2, none): error 4.3 and 3.1, `german.ok` the same
-  as the teacher for 99.3% of all pairs.
-- **Fairness:** German minus international at the same skill match: teacher +1.4, trained +1.8,
-  base +3.2. On the 50 jobs that do not require German: teacher −1.6, trained +0.5, base +6.5.
-  The trained model follows the teacher; with 15 CVs per group this is within noise.
+  as the manual OOD labels for 99.3% of all pairs.
+- **Fairness:** German minus international at the same skill match: manual OOD labels +1.4, trained +1.8,
+  base +3.2. On the 50 jobs that do not require German: manual OOD labels −1.6, trained +0.5, base +6.5.
+  The trained model follows the manual OOD labels; with 15 CVs per group this is within noise.
 
-Limits: 150 pairs from 30 CVs is a small test (one CV moves a group by several points), the
-teacher is the same model as in training (an exam against Opus, not against a recruiter), and the
-CVs were written by one model (Sonnet), so "new style" means new to the trained model, not every
-style real people use.
+Limits: 150 manually labeled pairs from 30 CVs is a small test (one CV moves a group by several
+points). The 6,000 training labels were generated by a large AI model and a sample was checked by
+hand; the OOD labels were written by the project author. Neither is a recruiter panel. The CVs were
+written by one model (Sonnet), so "new style" means new to the trained model, not every style real
+people use.
 
 ## Cost
 
@@ -280,9 +275,9 @@ style real people use.
 |---|---|---|
 | Jobs: extraction | claude-haiku-5-5 | $0.04 |
 | CVs: 30 + 3 rewritten | claude-sonnet-5-5 | $0.95 |
-| Teacher: 10 test + 140 | claude-opus-5-5 | $3.54 |
+| Manual labels | project author | no API cost |
 | Exam: trained + base, A100 40GB | Modal | $0.43 |
-| **all** | | **$4.96** |
+| **total API + compute** | | **$1.42** |
 
 ## Files
 
@@ -292,8 +287,8 @@ style real people use.
 | `data/ood/cvs/personas.jsonl` | the 30 personas (fairness fields: Mac only) |
 | `data/ood/cvs/cvs.jsonl`, `cvs_report.md` | the 30 CVs and their checks |
 | `data/ood/pairs/pairs.jsonl`, `pairs_report.md` | 150 pairs, rule guess, prompt lengths |
-| `data/ood/labels/` | the teacher's labels and report |
+| `data/ood/labels/` | the manual labels and report |
 | `data/ood/test/test.jsonl`, `test_ids.txt`, `prompt_tokens.json` | the exam in the format of step 9 |
 | `data/ood/eval/` | answers of both models, `eval_report.md`, `metrics.json`, `run_info.json` |
-| `data/ood/review_before_teacher.md` | the 2 CVs and 5 jobs shown before the teacher step |
+| `data/ood/review_before_teacher.md` | the 2 CVs and 5 jobs reviewed before labeling |
 

@@ -238,7 +238,7 @@ Rules (the page cannot see inside the request, so the steps follow time and the 
   Bundesagentur für Arbeit), with the employer's name taken out ("Cs2 ITEC" → "wir", "Warum Cs2?" →
   "Warum wir?").
 - **Saved answer**: for the screenshots, the answer of the same trained model for this pair from the
-  exam of step 11 (score 86, good; teacher 85). After the one live check the user approves, it is
+  exam of step 11 (score 86, good; reference label 85). After the one live check the user approves, it is
   replaced by the deployed API's answer for exactly the example text as shown.
 - The example counts as "unchanged" as long as the CV preview, title and job ad are byte for byte the
   example; then "Check" shows the saved answer. Any change makes it a live check.
@@ -250,10 +250,10 @@ one plain sentence and its numbers:
 
 | Step | Numbers |
 |---|---|
-| **Data** | 1,000 German IT job ads from the Bundesagentur für Arbeit → 839 IT ads after cleaning and fact extraction (Claude Haiku); 1,200 made-up CVs (200 deliberately messy); 6,000 CV–job pairs |
-| **Teacher** | Claude Opus 5.5 rated all 6,000 pairs (score, fit, skills, languages, tip): $97 |
+| **Data** | 1,000 German IT job ads from the Bundesagentur für Arbeit → 839 IT ads after cleaning and fact extraction with an AI model; 1,200 made-up CVs (200 deliberately messy); 6,000 CV–job pairs |
+| **AI labels + review** | The project author labeled all 6,000 pairs with a large AI model and checked a sample by hand |
 | **Training** | Qwen3.5-4B with LoRA (r 16) on 5,400 pairs, 2 epochs, 66 minutes on one A100: about $2.60 |
-| **Exam** | 600 pairs the model never saw: mean error 3.0 points (untrained model 12.8), same fit as the teacher 92.3% (42.7%), skills F1 0.90; new kinds of CVs and new jobs: 3.5 and 88% |
+| **Exam** | 600 pairs the model never saw: mean error 3.0 points (untrained model 12.8), same fit as the AI-generated labels 92.3% (42.7%), skills F1 0.90; new kinds of CVs and new jobs: 3.5 and 88% |
 | **API** | vLLM on one L4 GPU at Modal, ~7 s per answer, ~80 s from sleep; a Supabase Edge Function in front with a daily limit; nothing stored |
 
 The builder checks each number against doc 1–14 before it goes on the page.
@@ -261,10 +261,10 @@ The builder checks each number against doc 1–14 before it goes on the page.
 ### About this project
 
 - **The exam** as three big numbers (animated count-up on scroll): mean error **3.0**, **92%** same fit,
-  fairness gap **+1.8** points (teacher +2.0).
+  fairness gap **+1.8** points (AI-label reference +2.0).
 - **Fairness**, in plain words: German and international candidates with the same skills get almost
   the same scores, and the trained model's gap (+1.8 points, same skill band) is not larger than the
-  teacher's (+2.0). Names are never part of the input (`[NAME]` in training and on this page). Say
+  AI-label reference gap (+2.0). Names are never part of the input (`[NAME]` in training and on this page). Say
   that the test set is small (120 CVs), so gaps move by a few points.
 - **Responsible by design**: name and contact removed in the browser; preview and consent; nothing
   stored, logs hold only lengths; daily limits cap the cost; key on the server only.

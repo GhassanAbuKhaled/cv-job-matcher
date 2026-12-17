@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build the training data for fine-tuning (Unsloth, chat messages) from the teacher labels.
+"""Build the training data for fine-tuning (Unsloth, chat messages) from AI-generated labels.
 
 Reads   data/pairs/pairs.jsonl           the 6,000 pairs and their train / test split
-        data/labels/labels.jsonl         the teacher's answer for each pair
-        data/cvs/cvs.jsonl               cv_text: the CV as the teacher saw it
+        data/labels/labels.jsonl         the AI-generated label for each pair
+        data/cvs/cvs.jsonl               cv_text: the source CV text
         data/extracted/jobs_final.jsonl  title + full_description of each job ad
         data/cvs/cv_profiles.jsonl       ONLY to check that no card name is in a CV text
 Writes  config/system_prompt.txt         the system message, the same in every line (also for the app)
@@ -42,11 +42,11 @@ ZIP_FILE = OUT_DIR / "kaggle_training_data.zip"
 
 TOKENIZER = "Qwen/Qwen3.5-4B"
 EXPECTED = {"train": 5400, "test": 600}
-TODAY = "December 2026"   # the date the teacher was given (doc/08); the app gives the real month
+TODAY = "December 2026"   # reference date in the training examples; the app gives the real month
 ZIP_TIME = (2026, 12, 15, 0, 0, 0)   # fixed, so the same data gives the same zip
 TOKEN_LIMITS = (2048, 4096)
 
-# The teacher's answer: these keys, always in this order (as in scripts/teacher_labels.py)
+# Each label uses these keys, always in this order.
 FIELDS = ["score", "fit", "matching_skills", "missing_skills", "experience", "german", "english", "tip"]
 LANG_FIELDS = ["needed", "cv_has", "ok"]
 SEPARATOR = "\n\nJob:\n"   # between the CV and the job in the user message
@@ -80,7 +80,7 @@ def user_text(cv_text, job):
 
 
 def answer_text(label):
-    """The teacher's answer as compact JSON, keys in the fixed order. Nothing else from the label."""
+    """The reference label as compact JSON, keys in the fixed order. Nothing else from the label."""
     answer = {f: label[f] for f in FIELDS}
     for lang in ("german", "english"):
         answer[lang] = {k: label[lang][k] for k in LANG_FIELDS}

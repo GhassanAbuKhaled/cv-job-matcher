@@ -6,7 +6,7 @@
 | Kaggle (kept as a fallback) | `notebooks/train_kaggle.ipynb` | T4, 4-bit | written, not run |
 
 Both fine-tune `unsloth/Qwen3.5-4B` on the 5,400 training lines from step 9. The model learns to
-answer like the teacher: the same JSON with score, fit, skills, languages and tip. At the end they
+answer in the same format as the AI-generated reference labels: JSON with score, fit, skills, languages and tip. At the end they
 save the LoRA adapter (the small set of trained weights) and test it on 20 test lines. Both use the
 same LoRA, epochs, learning rate, chat template and checks. The sections "Train only on the
 answer", "LoRA on all linear layers", "Quick test" and "For the app" below apply to both.
@@ -161,9 +161,9 @@ The loss per 10 steps is in `log_history.json` in the zip.
 
 | | Result |
 |---|---|
-| Valid JSON | **20 of 20**, all keys in the teacher's order |
-| Same fit as the teacher | **18 of 20**. The 2 others: teacher 42 (medium), model 38 (bad), both 4 points apart, close to the line at 40 |
-| Score difference to the teacher | mean **3.4**, median 3, max 11; within 5 points: 17 of 20, within 10: 19 of 20 |
+| Valid JSON | **20 of 20**, all keys in the reference-label order |
+| Same fit as the reference label | **18 of 20**. The 2 others: label 42 (medium), model 38 (bad), both 4 points apart, close to the line at 40 |
+| Score difference to the reference label | mean **3.4**, median 3, max 11; within 5 points: 17 of 20, within 10: 19 of 20 |
 | Time per answer | about 3 s (the first 47 s: compiling) |
 
 A first look only: 20 lines are too few to judge the model. The full test on all 600 test lines,
@@ -276,7 +276,7 @@ belongs to other settings.
 | 9. Continue? | looks for a checkpoint from an earlier session |
 | 10. Train | 2 epochs |
 | 11. Save | the LoRA adapter to `/kaggle/working/lora_adapter` |
-| 12. Quick test | 20 test lines: valid JSON? score close to the teacher's? |
+| 12. Quick test | 20 test lines: valid JSON? score close to the AI-generated labels? |
 | 13. Zip | `lora_adapter.zip` and a summary |
 
 ## Settings
@@ -297,7 +297,7 @@ belongs to other settings.
 
 ### Train only on the answer
 
-Each training text is what the app will send, followed by the teacher's answer:
+Each training text is what the app will send, followed by the corresponding AI-generated label:
 
 ```
 <|im_start|>system
@@ -350,19 +350,19 @@ layer.
 | `lora_adapter/` | `adapter_model.safetensors`, `adapter_config.json`, the tokenizer, `system_prompt.txt`, `training_info.json` (settings, status, versions, quick test), `log_history.json` (loss per 10 steps), `quick_test.jsonl` |
 | `checkpoints/` | the last 2 checkpoints, to continue in a new session |
 | `status.json` | the same as `training_info.json`: `finished`, `stopped for time`, `try run finished`, `nan` or `error` |
-| `quick_test.jsonl` | the 20 test answers with the teacher's score |
+| `quick_test.jsonl` | the 20 test answers with the reference label's score |
 
 Nothing is uploaded to Hugging Face.
 
 ## Quick test
 
 After training, the model answers 20 test lines: random, with a fixed seed, so every run picks the
-same 20. It uses greedy decoding with at most 512 new tokens; the longest teacher answer has 328.
+same 20. It uses greedy decoding with at most 512 new tokens; the longest reference label has 328.
 It prints, for each line and in total:
 
-- **valid JSON**, and whether the keys are in the teacher's order;
-- **score difference** to the teacher: mean, median, max, how many within 5 and 10 points;
-- **same fit** (good / medium / bad) as the teacher.
+- **valid JSON**, and whether the keys are in the reference-label order;
+- **score difference** to the AI-generated labels: mean, median, max, how many within 5 and 10 points;
+- **same fit** (good / medium / bad) as the AI-generated labels.
 
 This is a first look. The full test on all 600 lines, with the fairness check, is a later step.
 

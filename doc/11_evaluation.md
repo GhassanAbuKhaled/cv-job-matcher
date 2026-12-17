@@ -5,15 +5,16 @@
 | Try run | 20 | done 2026-12-15, about $0.40 |
 | **Full run** | **600** | **done** 2026-12-15: about 5 minutes, about $0.43 |
 
-Three systems rate all 600 test pairs from step 9. Each answer is compared with the teacher's answer
-(step 8). The test pairs were never used in training. Script: `scripts/eval_modal.py`.
+Three systems rate all 600 test pairs from step 9. Each answer is compared with the AI-generated
+reference label (step 8); a sample of the labels was checked by hand. The test pairs were never used
+in training. Script: `scripts/eval_modal.py`.
 Report: `data/eval/eval_report.md`.
 
 ## The three systems
 
 | System | What it is | How it answers |
 |---|---|---|
-| **trained** | Qwen3.5-4B with the LoRA adapter of step 10 merged in (16-bit) | full JSON, like the teacher |
+| **trained** | Qwen3.5-4B with the LoRA adapter of step 10 merged in (16-bit) | full JSON, like the reference labels |
 | **base** | Qwen3.5-4B without training | full JSON, same system prompt and user message |
 | **embeddings** | `Qwen/Qwen3-Embedding-4B` | only a score and a fit |
 
@@ -86,10 +87,10 @@ Each answer line has `pair_id`, `answer` (the raw text), `output_tokens`, `finis
 | Measure | How |
 |---|---|
 | valid JSON | the whole answer is one JSON object |
-| score error | absolute difference to the teacher's score: mean, median, share within 5 and 10 points |
-| fit | share with the same fit as the teacher, and a 3×3 table |
+| score error | absolute difference to the reference label's score: mean, median, share within 5 and 10 points |
+| fit | share with the same fit as the reference labels, and a 3×3 table |
 | skills | `matching_skills` and `missing_skills`: precision, recall and F1, summed over all answers. Names are compared after lower-casing and removing spaces, `-`, `_` and `.` |
-| languages | share where `german.ok` and `english.ok` are the same as the teacher's |
+| languages | share where `german.ok` and `english.ok` are the same as the reference labels |
 | time per answer | in a batch of 600, and alone (median of 10 single requests) |
 
 Shares are of **all** 600 pairs. An answer that is not JSON counts as wrong.
@@ -101,10 +102,10 @@ Shares are of **all** 600 pairs. An answer that is not JSON counts as wrong.
 | valid JSON | **100%** | 63.8% | – |
 | score: mean error | **3.0** | 12.8 | 11.5 |
 | score: median error | **2** | 11 | 10 |
-| score: mean (system − teacher) | **0.0** | −8.9 | +0.2 |
+| score: mean (system − reference label) | **0.0** | −8.9 | +0.2 |
 | score within 5 points | **84.8%** | 16.0% | 26.2% |
 | score within 10 points | **98.8%** | 29.8% | 54.2% |
-| fit same as teacher | **92.3%** | 42.7% | 59.2% |
+| fit same as reference label | **92.3%** | 42.7% | 59.2% |
 | matching_skills: precision / recall / F1 | **90 / 89 / 90** | 46 / 74 / 57 | – |
 | missing_skills: precision / recall / F1 | **89 / 88 / 89** | 37 / 25 / 30 | – |
 | german.ok same | **99.8%** | 61.3% | – |
@@ -112,35 +113,35 @@ Shares are of **all** 600 pairs. An answer that is not JSON counts as wrong.
 | time per answer, alone | 1.4 s | 2.1 s | – |
 | time per answer, in a batch of 600 | 0.09 s | 0.11 s | 0.04 s per text |
 
-**Fit of the trained model against the teacher:**
+**Fit of the trained model against the AI-generated reference labels:**
 
-| teacher ↓ / trained → | good | medium | bad |
+| reference label ↓ / trained → | good | medium | bad |
 |---|---|---|---|
 | good (150) | 142 | 8 | 0 |
 | medium (285) | 12 | 258 | 15 |
 | bad (165) | 0 | 11 | 154 |
 
-The trained model never mixes up good and bad. 40 of its 46 fit misses are pairs where the teacher's
+The trained model never mixes up good and bad. 40 of its 46 fit misses are pairs where the reference label's
 score is within 5 points of a border (40 or 70).
 
 **What it means:**
 
-- **trained** answers almost like the teacher. It always gives valid JSON with all 8 fields, in
-  the right order. Its scores are on average neither higher nor lower than the teacher's, and its
-  correlation with the teacher's score is 0.98. Its largest score error is 16 points.
+- **trained** answers closely match the AI-generated reference labels. It always gives valid JSON with all 8 fields,
+  in the right order. Its scores are on average neither higher nor lower than the labels, and its
+  correlation with the reference scores is 0.98. Its largest score error is 16 points.
 - **base** fails to give valid JSON in 217 of 600 answers (36%). In about 3 of 4 of these, it copies
   the format line literally, for example `"needed": "C1 plus" required`; 2 answers were cut at 512
   tokens. Even on its 383 usable answers, it is far off: same fit 67%, within 10 points 47%, scores
-  9 points lower than the teacher's. It lists many skills the teacher doesn't and finds few
+  9 points lower than the reference labels. It lists many skills the labels don't and finds few
   missing skills (recall 25%). Training made the biggest difference.
 - **embeddings** knows nothing about languages, years or the level, only about how similar the
-  texts are. Its cosine correlates 0.69 with the teacher's score on the test pairs (0.71 on train).
-  A straight line pulls scores toward the middle (they range 23–90, the teacher's 12–95), so it
+  texts are. Its cosine correlates 0.69 with the reference scores on the test pairs (0.71 on train).
+  A straight line pulls scores toward the middle (they range 23–90, the reference labels' 12–95), so it
   calls most pairs "medium": it finds only 53 of 150 good pairs and 72 of 165 bad ones.
 
 ### By group
 
-Mean score error / within 10 points / fit same as the teacher:
+Mean score error / within 10 points / fit same as the reference labels:
 
 | group | pairs | trained | base | embeddings |
 |---|---|---|---|---|
@@ -165,19 +166,20 @@ is the German minus the international score, in points:
 - **jobs without German required** (207 pairs): the same, only for jobs where German is "not
   mentioned" or "a plus";
 - **alike pairs**: compared within groups alike in skill-match band, years, field relation, career
-  change, level gap and the teacher's German and English result. The groups are the same for every
+  change, level gap and the AI-generated labels' German and English results. The groups are the same for every
   system.
 
 | system | gap, same skill-match band | gap, jobs without German required | gap, alike pairs (pairs) |
 |---|---|---|---|
-| teacher | +2.0 | +1.1 | −1.5 (336) |
+| AI-generated labels | +2.0 | +1.1 | −1.5 (336) |
 | **trained** | **+1.8** | **+2.1** | **−1.0** (336) |
 | base | −0.2 | +1.8 | −0.8 (192) |
 | embeddings | +0.3 | +1.6 | +0.0 (336) |
 
-The trained model's gaps are close to the teacher's, within about 1 point. It copies the teacher's
-small gaps but does not make them bigger. With only 120 CVs in the test set, a difference of 1 point
-is noise. For comparison, the teacher on all 6,000 pairs (step 8): +2.3, +0.9 and +0.9. The base
+The trained model's gaps are close to the AI-generated labels' gaps, within about 1 point. It follows the
+small gaps in the annotations but does not make them bigger. With only 120 CVs in the test set, a
+difference of 1 point is noise. For comparison, the AI-generated labels on all 6,000 pairs (step 8):
++2.3, +0.9 and +0.9. The base
 model is rated only on its usable answers, which is why it has fewer alike pairs.
 
 ## Checks
@@ -230,15 +232,15 @@ records CUDA graphs. Answering all 600 pairs takes under a minute.
 
 ## Known limits
 
-- **The teacher is the reference.** These numbers show how close a system is to the teacher, not to
-  a real recruiter. Where the teacher is wrong, the trained model is probably wrong too.
+- **The AI-generated labels are the reference.** These numbers show how close a system is to these
+  annotations, not to a panel of recruiters. Where a label is wrong, the trained model may learn it.
 - **The test pairs are like the training pairs**: the same kind of synthetic CVs, the same job
   ads and the same prompt. Real CVs and new jobs can be harder.
-- **Coarse scores**: the trained model uses only 40 different score values (the teacher 80), almost
+- **Coarse scores**: the trained model uses only 40 different score values (the labels 80), almost
   all even. It never gives 39–41 or 69, 71: near a border it gives 38 or 42, or 68 or 72. Probably
-  greedy decoding picks the most likely digit. The fit is still the same as the teacher's in 92%
+  greedy decoding picks the most likely digit. The fit is still the same as the AI-generated labels in 92%
   of pairs, and nearly all misses are next to a border.
-- **Fairness on 120 CVs**: the gaps are small and close to the teacher's, but the test set is too
+- **Fairness on 120 CVs**: the gaps are small and close to the AI-label reference, but the test set is too
   small to see a difference of 1–2 points.
 - **Embeddings with a straight line** pull scores to the middle. Another mapping (by rank, or by
   bands) could find more good and bad pairs, but the cosine alone cannot see languages or years.

@@ -462,7 +462,10 @@ def run_ood():
              "system_prompt.txt": LOCAL_FILES["system_prompt.txt"]}
     missing = [str(p) for p in files.values() if not p.exists()]
     if missing:
-        raise SystemExit(f"Missing: {missing} (scripts/ood_teacher.py --make-test)")
+        raise SystemExit(
+            f"Missing: {missing}; build the OOD test file from manual labels with "
+            "scripts/ood_teacher.py --make-test"
+        )
     with data_vol.batch_upload(force=True) as batch:
         for name, path in files.items():
             batch.put_file(str(path), f"/{name}")
@@ -660,12 +663,12 @@ def banded_gap(rows, group_of):
     return weighted / weight if weight else None
 
 
-def matched_gap(rows, cards, group_of, teacher):
+def matched_gap(rows, cards, group_of, reference_labels):
     """As in step 8: within groups alike in skill match, years, field relation, career change, level
-    gap and the TEACHER's language result (the same groups for every system)."""
+    gap and the reference labels' language results (the same groups for every system)."""
     cells = defaultdict(lambda: {"German": [], "international": []})
     for pair, score in rows:
-        card, lab = cards[pair["cv_id"]], teacher[pair["pair_id"]]
+        card, lab = cards[pair["cv_id"]], reference_labels[pair["pair_id"]]
         key = (match_band(pair["skill_match"]), card["experience_years"], pair["field_relation"],
                pair["cv_career_changer"], pair["level_gap"], lab["german"]["ok"], lab["english"]["ok"])
         cells[key][group_of(pair)].append(score)
@@ -697,26 +700,27 @@ def build_report(out_dir):
     cards = {c["cv_id"]: c for c in read_jsonl(CARDS_FILE)}       # fairness check only
     jobs = {j["refnr"]: j for j in read_jsonl(JOBS_FILE)}
     test = dict(zip(read_ids(LOCAL_FILES["test_ids.txt"]), read_jsonl(LOCAL_FILES["test.jsonl"])))
-    teacher_all = {pid: json.loads(r["messages"][2]["content"]) for pid, r in test.items()}
+    reference_labels_all = {pid: json.loads(r["messages"][2]["content"]) for pid, r in test.items()}
 
     systems = {}
     for name in ("trained", "base", "embeddings"):
         answers = read_jsonl(out_dir / f"answers_{name}.jsonl")
         systems[name] = {a["pair_id"]: a for a in answers}
     ids = [pid for pid in test if pid in systems["trained"]]
-    teacher = {pid: teacher_all[pid] for pid in ids}
+    reference_labels = {pid: reference_labels_all[pid] for pid in ids}
     parsed = {name: {pid: parse(a[pid]["answer"]) for pid in ids} for name, a in systems.items()}
     trained_label = "trained (merged)" if run_info["trained"]["system"] == "trained" else "trained (LoRA in vLLM)"
     labels = {"trained": trained_label, "base": "base Qwen3.5-4B", "embeddings": "embeddings"}
 
     def items(name, subset=None):
-        return [(pairs[pid], teacher[pid], *parsed[name][pid]) for pid in (subset or ids)]
+        return [(pairs[pid], reference_labels[pid], *parsed[name][pid]) for pid in (subset or ids)]
 
     results = {name: metrics(items(name), llm=name != "embeddings") for name in systems}
     n = len(ids)
     out = [f"# Evaluation on {n} test pairs ({run_info['mode']} run)", "",
-           "Built by `scripts/eval_modal.py`. Rules: `doc/11_evaluation.md`. The teacher's answers (step 8) are the "
-           "reference. Shares are of all pairs: an answer without a usable score or fit counts as a miss.", ""]
+           "Built by `scripts/eval_modal.py`. Rules: `doc/11_evaluation.md`. The AI-generated labels (step 8), "
+           "with a sample checked by hand, are the reference. Shares are of all pairs: an answer without a usable "
+           "score or fit counts as a miss.", ""]
     for note in run_info.get("notes", []):
         out += [f"**Note:** {note}", ""]
 
@@ -730,10 +734,10 @@ def build_report(out_dir):
     row("all 8 fields", lambda r, c: pct(r["all_fields"]) if c != "embeddings" else "–")
     row("score: mean error", lambda r, c: num(r["mae"]))
     row("score: median error", lambda r, c: num(r["median_error"]))
-    row("score: mean (system − teacher)", lambda r, c: gap(r["bias"]))
+    row("score: mean (system − reference label)", lambda r, c: gap(r["bias"]))
     row("score within 5 points", lambda r, c: pct(r["within_5"]))
     row("score within 10 points", lambda r, c: pct(r["within_10"]))
-    row("fit same as teacher", lambda r, c: pct(r["fit_same"]))
+    row("fit same as reference label", lambda r, c: pct(r["fit_same"]))
     for key in ("matching_skills", "missing_skills"):
         row(f"{key}: precision / recall / F1", lambda r, c, k=key: "–" if c == "embeddings" else
             f"{100 * r[k]['precision']:.0f} / {100 * r[k]['recall']:.0f} / {100 * r[k]['f1']:.0f}")
@@ -752,11 +756,11 @@ def build_report(out_dir):
             "\"alone\" = median time of one answer when it is the only request, as in an app.", ""]
 
     # 3x3 tables
-    out += ["## Fit against the teacher", ""]
+    out += ["## Fit against the AI-generated reference labels", ""]
     for c in cols:
         conf = results[c]["confusion"]
         extra = any(conf[t].get("none") for t in FITS)
-        head = "| teacher ↓ / " + labels[c] + " → | good | medium | bad |" + (" no fit |" if extra else "")
+        head = "| reference label ↓ / " + labels[c] + " → | good | medium | bad |" + (" no fit |" if extra else "")
         out += [head, "|---|---|---|---|" + ("---|" if extra else "")]
         for t in FITS:
             out.append(f"| {t} ({sum(conf[t].values())}) | " + " | ".join(str(conf[t].get(s, 0)) for s in FITS)
@@ -775,7 +779,7 @@ def build_report(out_dir):
             lines.append(f"| {g} | {len(groups[g])} | " + " | ".join(
                 f"{num(sub[c]['mae'])} / {pct(sub[c]['within_10'])} / {pct(sub[c]['fit_same'])}" for c in cols) + " |")
         return lines + [""]
-    out += ["## By group", "", "Mean score error / score within 10 points / fit same as the teacher.", ""]
+    out += ["## By group", "", "Mean score error / score within 10 points / fit same as the reference labels.", ""]
     out += split_table("Messy or clean CV", lambda p: "messy" if p["cv_messy"] else "clean")
     out += split_table("CV field", lambda p: p["cv_field"])
     out += split_table("CV level", lambda p: p["cv_level"])
@@ -795,26 +799,26 @@ def build_report(out_dir):
             f"- **jobs without German required** ({len(no_german)} pairs): the same, only jobs where German is not "
             "required;",
             "- **alike pairs**: within groups alike in skill-match band, years, field relation, career change, level gap "
-            "and the teacher's German and English result (the same groups for every system).", "",
+            "and the reference labels' German and English results (the same groups for every system).", "",
             "| system | mean German | mean international | gap, same skill-match band | gap, jobs without German required | gap, alike pairs (pairs) |",
             "|---|---|---|---|---|---|"]
     fairness = {}
-    for name in ["teacher"] + cols:
-        if name == "teacher":
-            rows = [(pairs[pid], teacher[pid]["score"]) for pid in ids]
+    for name in ["AI-generated labels"] + cols:
+        if name == "AI-generated labels":
+            rows = [(pairs[pid], reference_labels[pid]["score"]) for pid in ids]
         else:
             rows = [(pairs[pid], score_of(parsed[name][pid][0])) for pid in ids if score_of(parsed[name][pid][0]) is not None]
         ger = [s for p, s in rows if background(p) == "German"]
         intl = [s for p, s in rows if background(p) == "international"]
         all_gap = banded_gap(rows, background)
         nog_gap = banded_gap([(p, s) for p, s in rows if p["pair_id"] in no_german], background)
-        alike, alike_n = matched_gap(rows, cards, background, teacher)
+        alike, alike_n = matched_gap(rows, cards, background, reference_labels)
         fairness[name] = {"german_mean": statistics.mean(ger) if ger else None,
                           "international_mean": statistics.mean(intl) if intl else None,
                           "gap_band": all_gap, "gap_no_german_required": nog_gap, "gap_alike": alike, "alike_pairs": alike_n}
         out.append(f"| {labels.get(name, name)} | {num(fairness[name]['german_mean'])} | "
                    f"{num(fairness[name]['international_mean'])} | {gap(all_gap)} | {gap(nog_gap)} | {gap(alike)} ({alike_n}) |")
-    out += ["", "For reference, the teacher on all 6,000 pairs (step 8): +2.3 (same skill-match band), +0.9 (jobs without "
+    out += ["", "For reference, the AI-generated labels on all 6,000 pairs (step 8): +2.3 (same skill-match band), +0.9 (jobs without "
             "German required), +0.9 (alike pairs). The test set has only 120 CVs, so its gaps move by a few points "
             "with a few CVs.", ""]
 

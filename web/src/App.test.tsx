@@ -43,6 +43,7 @@ describe('App', () => {
     await u.click(screen.getByRole('button', { name: 'عربي' }))
     expect(document.documentElement.dir).toBe('rtl')
     expect(screen.getByTestId('score')).toHaveTextContent('86')
+    expect(document.body).toHaveTextContent('نموذج ذكاء اصطناعي')
     expect(api.postMatch).not.toHaveBeenCalled()
   })
 
@@ -61,8 +62,9 @@ describe('App', () => {
 
   it('numbers on the page', () => {
     renderApp()
-    for (const s of ['839', '6,000', '3.0', '92.3%', '12.8', '+1.8', '+2.0', '88%', '$97', '$2.60', 'L4', '0.90', '120'])
+    for (const s of ['839', '6,000', 'an AI model', 'large AI model', 'checked a sample by hand', '3.0', '92.3%', '12.8', '+1.8', '+2.0', '88%', '$2.60', 'L4', '0.90', '120'])
       expect(document.body).toHaveTextContent(s)
+    expect(document.body.textContent).not.toContain('$97')
   })
 
   it('German formats numbers', async () => {
@@ -70,6 +72,7 @@ describe('App', () => {
     renderApp()
     await u.click(screen.getByRole('button', { name: 'DE' }))
     expect(screen.getByRole('heading', { level: 2, name: de['how.title'] })).toBeVisible()
+    expect(document.body).toHaveTextContent('einem KI-Modell')
     for (const s of ['3,0', '92,3', '6.000', '+1,8']) expect(document.body).toHaveTextContent(s)
   })
 

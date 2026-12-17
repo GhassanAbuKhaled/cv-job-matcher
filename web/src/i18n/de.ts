@@ -135,16 +135,16 @@ export const de: Dict = {
   'how.lead': 'Von rohen Stellenanzeigen zur veröffentlichten API in fünf Schritten, jeder als Skript, getestet und dokumentiert.',
   'how.data.title': 'Daten',
   'how.data.body':
-    '{rawAds} deutsche IT-Stellenanzeigen der Bundesagentur für Arbeit, bereinigt und mit {extractModel} in Fakten übersetzt: {itAds} IT-Anzeigen. {cvs} erfundene Lebensläufe ({messy} davon absichtlich unordentlich), kombiniert zu {pairs} Paaren aus Lebenslauf und Stelle.',
-  'how.teacher.title': 'Lehrer-Modell',
-  'how.teacher.body':
-    '{teacherModel} hat alle {pairs} Paare bewertet: Score, Passung, Skills, Sprachen und ein Tipp. Aus diesen Antworten lernt das kleine Modell. Kosten: {cost}.',
+    '{rawAds} deutsche IT-Stellenanzeigen der Bundesagentur für Arbeit, bereinigt und mit einem KI-Modell in Fakten übersetzt: {itAds} IT-Anzeigen. {cvs} erfundene Lebensläufe ({messy} davon absichtlich unordentlich), kombiniert zu {pairs} Paaren aus Lebenslauf und Stelle.',
+  'how.labels.title': 'KI-Labels + Stichprobenprüfung',
+  'how.labels.body':
+    'Ich habe alle {pairs} Lebenslauf-Stellen-Paare mit einem großen KI-Modell gelabelt und eine Stichprobe von Hand geprüft.',
   'how.training.title': 'Training',
   'how.training.body':
     '{baseModel}, mit LoRA (Rang {rank}) auf {trainPairs} Paaren feinabgestimmt: {epochs} Epochen, {minutes} Minuten auf einer {gpu}-GPU. Kosten: etwa {cost}.',
   'how.exam.title': 'Prüfung',
   'how.exam.body':
-    '{testPairs} Paare, die das Modell nie gesehen hat: im Schnitt {err} Punkte daneben (untrainiertes Modell: {errBase}), dieselbe Passung wie der Lehrer in {fit} % ({fitBase} %), Skills-F1 {f1}. Mit neuartigen Lebensläufen und neuen Anzeigen: {nsErr} Punkte und {nsFit} %.',
+    '{testPairs} Paare, die das Modell nie gesehen hat: im Schnitt {err} Punkte daneben (untrainiertes Modell: {errBase}), dieselbe Passung wie die KI-generierten Labels in {fit} % ({fitBase} %), Skills-F1 {f1}. Mit neuartigen Lebensläufen und neuen Anzeigen: {nsErr} Punkte und {nsFit} %.',
   'how.api.title': 'API',
   'how.api.body':
     'vLLM auf einer {gpu}-GPU bei Modal: etwa {warm} Sekunden pro Antwort, etwa {cold} Sekunden nach dem Schlafen. Davor prüft eine Supabase Edge Function die Eingabe, erlaubt {perVisitor} Checks pro Besucher und {perDay} pro Tag und speichert keinen Text.',
@@ -153,18 +153,18 @@ export const de: Dict = {
   'about.lead':
     'Ein Portfolio-Projekt: ein Entwickler, ein vollständiges KI-Produkt, von den Daten über die veröffentlichte API bis zu dieser Seite.',
   'about.exam.title': 'Die Prüfung',
-  'about.exam.lead': '{n} Paare aus Lebenslauf und Stelle, die das Modell nie gesehen hatte, verglichen mit den Antworten des Lehrers.',
+  'about.exam.lead': '{n} Paare aus Lebenslauf und Stelle, die das Modell nie gesehen hatte, verglichen mit den KI-generierten Referenzlabels.',
   'about.stat.error': 'Score-Fehler',
-  'about.stat.error.note': 'Punkte Abweichung vom Lehrer im Schnitt. Weniger ist besser.',
-  'about.stat.fit': 'Gleiche Passung wie der Lehrer',
-  'about.stat.fit.note': 'gut, teilweise oder wenig, genau wie der Lehrer. Mehr ist besser.',
+  'about.stat.error.note': 'Punkte Abweichung von den KI-generierten Labels im Schnitt. Weniger ist besser.',
+  'about.stat.fit': 'Gleiche Passung wie die KI-Labels',
+  'about.stat.fit.note': 'gut, teilweise oder wenig, wie in den Referenzlabels. Mehr ist besser.',
   'about.stat.fair': 'Fairness-Abstand',
-  'about.stat.fair.note': 'Punkte zwischen deutschen und internationalen Bewerbenden mit gleichen Skills. Beim Lehrer: +{teacher}.',
+  'about.stat.fair.note': 'Punkte zwischen deutschen und internationalen Bewerbenden mit gleichen Skills. Referenzwert der KI-Labels: +{labels}.',
   'about.trained': 'Trainiert',
   'about.untrained': 'Untrainiert',
   'about.fairness.title': 'Fairness',
   'about.fairness.body':
-    'Deutsche und internationale Bewerbende mit gleichen Skills bekommen fast dieselben Scores. Der Abstand des trainierten Modells (+{gap} Punkte im gleichen Skill-Band) ist nicht größer als der seines Lehrers (+{teacher}). Namen sind nie Teil der Eingabe: Sie werden im Training und auf dieser Seite zu [NAME]. Der Testsatz hat {cvs} Lebensläufe, daher schwanken solche Abstände um einige Punkte.',
+    'Deutsche und internationale Bewerbende mit gleichen Skills bekommen fast dieselben Scores. Der Abstand des trainierten Modells (+{gap} Punkte im gleichen Skill-Band) ist nicht größer als der Referenzwert der KI-Labels (+{labels}). Namen sind nie Teil der Eingabe: Sie werden im Training und auf dieser Seite zu [NAME]. Der Testsatz hat {cvs} Lebensläufe, daher schwanken solche Abstände um einige Punkte.',
   'about.responsible.title': 'Verantwortungsvoll gebaut',
   'about.responsible.1': 'Ihr Browser entfernt Name und Kontaktdaten, bevor etwas gesendet wird.',
   'about.responsible.2': 'Sie sehen genau, was gesendet wird, und kein Text wird ohne Ihre Zustimmung gesendet.',
